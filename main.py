@@ -1,1 +1,1 @@
-print("Hekko work for life !!!")
+print("Hello World !!!")
