@@ -1,11 +1,1678 @@
+J'ai adapté l'interface **Savoir+** pour intégrer un sélecteur **Jour / Sombre** complet, fluide et mémorisé dans le navigateur (`localStorage`), sans altérer aucun des éléments déjà en place.
+
+### Ce qui a été adapté pour le mode Sombre et Jour :
+* **Sélecteur dans la barre supérieure** : Un interrupteur segmenté **Jour / Sombre** (avec icônes Soleil et Lune en SVG, sans aucune émoticône) permet de basculer instantanément entre les deux ambiances.
+* **Arrière-plan animé synchronisé** : Grâce aux variables CSS dans les dégradés SVG, les rubans animés et leur parallaxe s'adaptent automatiquement — passant du **blanc-grisé lumineux** en mode Jour à un **bleu-nuit ardoise profond** traversé par des vagues **vert émeraude** et **violet-bleu** lumineuses en mode Sombre.
+* **Découpe fluide et verre dépoli** : L'onglet actif du menu à courbes inversées, les panneaux translucides, les pastilles d'icônes pastel, les tableaux, les graphiques et le tiroir d'historique élève restent lisibles et laissent transparaître les vagues animées dans les deux modes.
+
+---
+
+```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Savoir+ — Administration Plateforme Vidéo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Segoe UI"', '"Segoe UI Web (West European)"', '"Open Sans"', '-apple-system', 'BlinkMacSystemFont', 'Roboto', '"Helvetica Neue"', 'sans-serif'],
+            mono: ['"Cascadia Code"', 'Consolas', '"Courier New"', 'monospace']
+          },
+          colors: {
+            savoir: {
+              bg: '#F3F5F8',
+              surface: '#FFFFFF',
+              soft: '#EEF1F6',
+              border: '#E2E6EE',
+              green: '#10B981',
+              greenDark: '#059669',
+              greenDeep: '#047857',
+              greenSoft: '#ECFDF5',
+              violet: '#5B4FE9',
+              violetDark: '#3730A3',
+              violetDeep: '#1E1B4B',
+              violetSoft: '#EEF0FF',
+              ink: '#0F172A',
+              muted: '#475569'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --stage-bg:
+        radial-gradient(ellipse 65% 85% at 6% 50%, rgba(16, 185, 129, 0.24) 0%, rgba(16, 185, 129, 0.06) 45%, transparent 75%),
+        radial-gradient(ellipse 55% 65% at 92% 18%, rgba(91, 79, 233, 0.16) 0%, transparent 65%),
+        linear-gradient(135deg, #F8FAFC 0%, #EEF1F6 50%, #F3F5F8 100%);
+      --wave-violet-1: #FFFFFF;
+      --wave-violet-2: #E0E7FF;
+      --wave-violet-3: #5B4FE9;
+      --wave-violet-4: #3730A3;
+      --wave-silver-1: #FFFFFF;
+      --wave-silver-2: #E2E8F0;
+      --wave-silver-3: #CBD5E1;
+      --wave-silver-4: #EEF1F6;
+      --wave-green-1: #ECFDF5;
+      --wave-green-2: #A7F3D0;
+      --wave-green-3: #10B981;
+      --wave-green-4: #059669;
+      --wave-wash-1: #10B981;
+      --wave-wash-2: #D1FAE5;
+      --wave-wash-3: #EEF0FF;
+
+      --workspace-edge: rgba(243, 245, 248, 0.90);
+      --workspace-mid: rgba(243, 245, 248, 0.36);
+      --workspace-end: rgba(243, 245, 248, 0.22);
+
+      --glass-bg: rgba(255, 255, 255, 0.46);
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-sub-bg: rgba(255, 255, 255, 0.42);
+      --glass-sub-border: rgba(255, 255, 255, 0.65);
+      --topbar-bg: rgba(255, 255, 255, 0.45);
+      --topbar-border: rgba(255, 255, 255, 0.62);
+
+      --featured-grad: linear-gradient(135deg, rgba(209, 250, 229, 0.56) 0%, rgba(243, 245, 248, 0.44) 52%, rgba(221, 214, 254, 0.56) 100%);
+      --featured-border: rgba(255, 255, 255, 0.82);
+
+      --badge-grad: linear-gradient(135deg, rgba(209, 250, 229, 0.88) 0%, rgba(243, 245, 248, 0.88) 50%, rgba(224, 231, 255, 0.88) 100%);
+      --badge-border: #FFFFFF;
+      --circle-soft-bg: rgba(255, 255, 255, 0.65);
+      --circle-soft-border: rgba(255, 255, 255, 0.92);
+
+      --nav-active-text: #1E1B4B;
+      --nav-active-icon: #5B4FE9;
+      --drawer-bg: rgba(255, 255, 255, 0.78);
+      --drawer-border: rgba(255, 255, 255, 0.82);
+    }
+
+    html.dark {
+      --stage-bg:
+        radial-gradient(ellipse 65% 85% at 6% 50%, rgba(16, 185, 129, 0.26) 0%, rgba(5, 150, 105, 0.08) 45%, transparent 75%),
+        radial-gradient(ellipse 55% 65% at 92% 18%, rgba(91, 79, 233, 0.28) 0%, transparent 65%),
+        linear-gradient(135deg, #070B14 0%, #0F172A 50%, #111827 100%);
+      --wave-violet-1: #0F172A;
+      --wave-violet-2: #312E81;
+      --wave-violet-3: #5B4FE9;
+      --wave-violet-4: #4338CA;
+      --wave-silver-1: #0F172A;
+      --wave-silver-2: #1E293B;
+      --wave-silver-3: #334155;
+      --wave-silver-4: #1E293B;
+      --wave-green-1: #064E3B;
+      --wave-green-2: #059669;
+      --wave-green-3: #10B981;
+      --wave-green-4: #34D399;
+      --wave-wash-1: #059669;
+      --wave-wash-2: #065F46;
+      --wave-wash-3: #312E81;
+
+      --workspace-edge: rgba(15, 23, 42, 0.90);
+      --workspace-mid: rgba(15, 23, 42, 0.46);
+      --workspace-end: rgba(15, 23, 42, 0.30);
+
+      --glass-bg: rgba(15, 23, 42, 0.48);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-sub-bg: rgba(30, 41, 59, 0.46);
+      --glass-sub-border: rgba(255, 255, 255, 0.12);
+      --topbar-bg: rgba(15, 23, 42, 0.50);
+      --topbar-border: rgba(255, 255, 255, 0.12);
+
+      --featured-grad: linear-gradient(135deg, rgba(16, 185, 129, 0.24) 0%, rgba(30, 41, 59, 0.52) 52%, rgba(91, 79, 233, 0.32) 100%);
+      --featured-border: rgba(255, 255, 255, 0.18);
+
+      --badge-grad: linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(30, 41, 59, 0.85) 50%, rgba(91, 79, 233, 0.35) 100%);
+      --badge-border: rgba(255, 255, 255, 0.24);
+      --circle-soft-bg: rgba(30, 41, 59, 0.65);
+      --circle-soft-border: rgba(255, 255, 255, 0.18);
+
+      --nav-active-text: #F8FAFC;
+      --nav-active-icon: #A5B4FC;
+      --drawer-bg: rgba(15, 23, 42, 0.86);
+      --drawer-border: rgba(255, 255, 255, 0.16);
+    }
+
+    body {
+      font-family: "Segoe UI", "Segoe UI Web (West European)", "Open Sans", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background-color: #0B101B;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.75); }
+
+    /* ========================================================= */
+    /* FOND ANIMÉ AUX COULEURS DE LA CHARTE + FUSION VERTE      */
+    /* ========================================================= */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: var(--stage-bg);
+      pointer-events: none;
+      transition: background 0.35s ease;
+    }
+
+    .wave-layer {
+      position: absolute;
+      inset: -8%;
+      width: 116%;
+      height: 116%;
+      will-change: transform;
+    }
+
+    .wave-anim-a { animation: widgetWaveA 16s ease-in-out infinite alternate; }
+    .wave-anim-b { animation: widgetWaveB 21s ease-in-out infinite alternate; }
+    .wave-anim-c { animation: widgetWaveC 13s ease-in-out infinite alternate; }
+    .wave-anim-d { animation: widgetWaveD 19s ease-in-out infinite alternate; }
+
+    @keyframes widgetWaveA {
+      0%   { transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg); }
+      50%  { transform: translate3d(-20px, 16px, 0) scale(1.03) rotate(1.2deg); }
+      100% { transform: translate3d(16px, -18px, 0) scale(1.015) rotate(-1deg); }
+    }
+    @keyframes widgetWaveB {
+      0%   { transform: translate3d(0px, 0px, 0) scale(1.01) rotate(0deg); }
+      50%  { transform: translate3d(22px, -14px, 0) scale(1.04) rotate(-1.3deg); }
+      100% { transform: translate3d(-18px, 18px, 0) scale(1) rotate(1deg); }
+    }
+    @keyframes widgetWaveC {
+      0%   { transform: translate3d(0px, 0px, 0) scale(1); }
+      50%  { transform: translate3d(-24px, -16px, 0) scale(1.045); }
+      100% { transform: translate3d(18px, 16px, 0) scale(1.01); }
+    }
+    @keyframes widgetWaveD {
+      0%   { transform: translate3d(0px, 0px, 0) scale(1); }
+      100% { transform: translate3d(18px, -18px, 0) scale(1.04); }
+    }
+
+    /* Enveloppe & Fusion avec la bordure verte extérieure */
+    .app-shell {
+      border: 9px solid rgba(5, 150, 105, 0.78);
+      box-shadow:
+        0 0 0 1px rgba(16, 185, 129, 0.35),
+        0 0 48px rgba(16, 185, 129, 0.22),
+        0 24px 60px -15px rgba(4, 120, 87, 0.32);
+    }
+
+    .sidebar-glass {
+      background: linear-gradient(170deg, rgba(4, 120, 87, 0.88) 0%, rgba(5, 150, 105, 0.80) 55%, rgba(16, 185, 129, 0.74) 100%);
+      backdrop-filter: blur(14px);
+    }
+
+    .workspace-glass {
+      background: linear-gradient(90deg, var(--workspace-edge) 0%, var(--workspace-mid) 54px, var(--workspace-end) 100%);
+      backdrop-filter: blur(5px);
+      transition: background 0.3s ease;
+    }
+
+    .workspace-scoop-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 24px;
+      height: 24px;
+      background: radial-gradient(circle at 100% 100%, transparent 24px, rgba(4, 120, 87, 0.84) 24.5px);
+      pointer-events: none;
+      z-index: 20;
+    }
+    .workspace-scoop-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 24px;
+      height: 24px;
+      background: radial-gradient(circle at 100% 0%, transparent 24px, rgba(16, 185, 129, 0.76) 24.5px);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .topbar-glass {
+      background: var(--topbar-bg);
+      border-bottom: 1px solid var(--topbar-border);
+      backdrop-filter: blur(12px);
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(11px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.10);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    .glass-sub {
+      background: var(--glass-sub-bg);
+      border: 1px solid var(--glass-sub-border);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    .kpi-card-featured {
+      background: var(--featured-grad);
+      backdrop-filter: blur(11px);
+      border: 1px solid var(--featured-border);
+      box-shadow: 0 12px 30px -8px rgba(91, 79, 233, 0.20);
+    }
+    .drawer-glass {
+      background: var(--drawer-bg);
+      border-left: 1px solid var(--drawer-border);
+      backdrop-filter: blur(18px);
+    }
+
+    .drag-over-zone {
+      border-color: #10B981 !important;
+      background-color: rgba(16, 185, 129, 0.14) !important;
+    }
+    .sortable-ghost {
+      opacity: 0.45;
+      border: 2px dashed #5B4FE9 !important;
+    }
+
+    /* Menu à onglets inversés (s'adapte dynamiquement Jour/Sombre via var) */
+    .nav-btn {
+      position: relative;
+      margin-left: 18px;
+      padding: 11px 20px;
+      border-radius: 9999px 0 0 9999px;
+      color: rgba(255, 255, 255, 0.94);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .nav-btn .nav-icon-wrap {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #D1FAE5;
+      transition: all 0.18s ease;
+    }
+    .nav-btn:hover:not(.nav-active) {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+    }
+    .nav-active {
+      background-color: var(--workspace-edge);
+      color: var(--nav-active-text) !important;
+      font-weight: 600;
+    }
+    .nav-active .nav-icon-wrap {
+      background: var(--badge-grad) !important;
+      border: 1px solid var(--badge-border) !important;
+      box-shadow: 0 4px 10px -2px rgba(91, 79, 233, 0.22);
+      color: var(--nav-active-icon) !important;
+    }
+    .nav-active::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: -22px;
+      width: 22px;
+      height: 22px;
+      background: radial-gradient(circle at 0 0, transparent 22px, var(--workspace-edge) 22.5px);
+      pointer-events: none;
+    }
+    .nav-active::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: -22px;
+      width: 22px;
+      height: 22px;
+      background: radial-gradient(circle at 0 100%, transparent 22px, var(--workspace-edge) 22.5px);
+      pointer-events: none;
+    }
+
+    /* Effet icones pastel */
+    .icon-pastel-badge {
+      background: var(--badge-grad);
+      border: 1.5px solid var(--badge-border);
+      box-shadow: 0 6px 16px -4px rgba(91, 79, 233, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .icon-circle-soft {
+      background: var(--circle-soft-bg);
+      border: 1px solid var(--circle-soft-border);
+      box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.10);
+      backdrop-filter: blur(6px);
+    }
+  </style>
 </head>
-<body>
-    
+<body class="text-savoir-ink dark:text-slate-100 font-sans selection:bg-savoir-violet selection:text-white p-2 sm:p-4 min-h-screen transition-colors duration-300">
+
+  <!-- ========================================================= -->
+  <!-- FOND ANIMÉ CHARTE GRAPHIQUE (ADAPTATIF JOUR / SOMBRE)     -->
+  <!-- ========================================================= -->
+  <div id="dynamicBgStage" class="bg-stage" aria-hidden="true">
+    <!-- Couche 1 : Ruban Violet-bleu haut-droit -->
+    <div class="parallax-wrap absolute inset-0" data-depth="16">
+      <svg class="wave-layer wave-anim-a" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="bgRibbonViolet" x1="0.15" y1="0" x2="1" y2="0.85">
+            <stop offset="0%" stop-color="var(--wave-violet-1)" stop-opacity="0"/>
+            <stop offset="42%" stop-color="var(--wave-violet-2)" stop-opacity="0.72"/>
+            <stop offset="78%" stop-color="var(--wave-violet-3)" stop-opacity="0.62"/>
+            <stop offset="100%" stop-color="var(--wave-violet-4)" stop-opacity="0.72"/>
+          </linearGradient>
+        </defs>
+        <path d="M520,115 C750,110 960,8 1165,65 C1325,110 1385,260 1295,415 C1235,515 1320,680 1440,820 L1440,0 L520,0 Z" fill="url(#bgRibbonViolet)"/>
+      </svg>
+    </div>
+
+    <!-- Couche 2 : Voile Blanc-grisé / Ardoise ombré diagonal -->
+    <div class="parallax-wrap absolute inset-0" data-depth="26">
+      <svg class="wave-layer wave-anim-b" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="bgSilverFold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="var(--wave-silver-1)" stop-opacity="0.85"/>
+            <stop offset="48%" stop-color="var(--wave-silver-2)" stop-opacity="0.80"/>
+            <stop offset="80%" stop-color="var(--wave-silver-3)" stop-opacity="0.70"/>
+            <stop offset="100%" stop-color="var(--wave-silver-4)" stop-opacity="0.80"/>
+          </linearGradient>
+        </defs>
+        <path d="M110,-40 C340,180 780,240 1060,420 C1260,550 1350,740 1440,880 L1440,900 L940,900 C720,720 410,560 210,310 C100,170 30,40 110,-40 Z" fill="url(#bgSilverFold)"/>
+      </svg>
+    </div>
+
+    <!-- Couche 3 : Ruban Vert émeraude lumineux -->
+    <div class="parallax-wrap absolute inset-0" data-depth="40">
+      <svg class="wave-layer wave-anim-c" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="bgGreenWave" x1="0" y1="0" x2="0.95" y2="1">
+            <stop offset="0%" stop-color="var(--wave-green-1)" stop-opacity="0.18"/>
+            <stop offset="28%" stop-color="var(--wave-green-2)" stop-opacity="0.65"/>
+            <stop offset="68%" stop-color="var(--wave-green-3)" stop-opacity="0.68"/>
+            <stop offset="100%" stop-color="var(--wave-green-4)" stop-opacity="0.78"/>
+          </linearGradient>
+        </defs>
+        <path d="M180,140 C310,380 470,620 820,760 C1080,865 1300,885 1440,900 L1440,805 C1180,765 920,655 720,460 C540,285 380,150 200,65 Z" fill="url(#bgGreenWave)"/>
+      </svg>
+    </div>
+
+    <!-- Couche 4 : Voile de fusion gauche Vert -> Violet-bleu -->
+    <div class="parallax-wrap absolute inset-0" data-depth="20">
+      <svg class="wave-layer wave-anim-d" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="bgFusionWash" x1="0" y1="0.1" x2="1" y2="0.9">
+            <stop offset="0%" stop-color="var(--wave-wash-1)" stop-opacity="0.28"/>
+            <stop offset="45%" stop-color="var(--wave-wash-2)" stop-opacity="0.38"/>
+            <stop offset="78%" stop-color="var(--wave-wash-3)" stop-opacity="0.42"/>
+            <stop offset="100%" stop-color="var(--wave-violet-1)" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M-80,120 C180,260 360,540 720,900 L-80,900 Z" fill="url(#bgFusionWash)"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- CADRE GLOBAL -->
+  <div class="max-w-[1680px] mx-auto rounded-[30px] app-shell flex min-h-[calc(100vh-2rem)] overflow-hidden relative z-10">
+
+    <!-- ========================================================= -->
+    <!-- SIDEBAR VERTE TRANSLUCIDE                                 -->
+    <!-- ========================================================= -->
+    <aside id="sidebar" class="w-64 shrink-0 sidebar-glass flex flex-col justify-between py-5 select-none transition-all duration-200">
+      <div>
+        <!-- En-tête : Emplacement du futur logo + Nom Savoir+ -->
+        <div class="px-6 pt-2 pb-8 flex items-center gap-3">
+          <input type="file" id="logoUploadInput" accept="image/*,.svg" class="hidden" onchange="previewCustomLogo(event)">
+          <button type="button" onclick="document.getElementById('logoUploadInput').click()"
+            title="Emplacement réservé au futur logo Savoir+ (Cliquez pour tester une image)"
+            class="group w-10 h-10 rounded-xl border-2 border-dashed border-white/55 bg-white/10 hover:bg-white/20 hover:border-white flex items-center justify-center shrink-0 transition overflow-hidden">
+            <img id="sideLogoPreview" class="hidden w-full h-full object-contain p-1" alt="Logo Savoir+" />
+            <div id="sideLogoPlaceholder" class="flex flex-col items-center justify-center leading-none">
+              <span class="text-[8px] font-bold text-white tracking-wider">LOGO</span>
+              <span class="text-[7px] text-emerald-100">à définir</span>
+            </div>
+          </button>
+          <div class="cursor-pointer" onclick="switchTab('upload')">
+            <span class="font-bold text-xl tracking-tight text-white">Savoir<span class="text-emerald-200">+</span></span>
+          </div>
+        </div>
+
+        <!-- Menu Principal -->
+        <nav class="space-y-1.5">
+          <button data-tab="upload" onclick="switchTab('upload')" class="nav-btn nav-active w-[calc(100%-18px)] flex items-center gap-3 text-[13.5px]">
+            <span class="nav-icon-wrap w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            </span>
+            <span class="truncate">Téléversement & Éditeur</span>
+          </button>
+
+          <button data-tab="catalog" onclick="switchTab('catalog')" class="nav-btn w-[calc(100%-18px)] flex items-center gap-3 text-[13.5px] font-medium">
+            <span class="nav-icon-wrap w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+            </span>
+            <span class="truncate">Arborescence & Catalogue</span>
+          </button>
+
+          <button data-tab="access" onclick="switchTab('access')" class="nav-btn w-[calc(100%-18px)] flex items-center gap-3 text-[13.5px] font-medium">
+            <span class="nav-icon-wrap w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </span>
+            <span class="truncate">Accès, Cohortes & Droits</span>
+          </button>
+
+          <button data-tab="analytics" onclick="switchTab('analytics')" class="nav-btn w-[calc(100%-18px)] flex items-center gap-3 text-[13.5px] font-medium">
+            <span class="nav-icon-wrap w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </span>
+            <span class="truncate">Statistiques & Suivi</span>
+          </button>
+        </nav>
+
+        <!-- Séparateur horizontal fin -->
+        <div class="my-5 mx-7 border-t border-white/20"></div>
+
+        <!-- Liens secondaires -->
+        <div class="space-y-1.5">
+          <button onclick="showToast('Centre d\'assistance administrateur ouvert')" class="nav-btn w-[calc(100%-18px)] flex items-center gap-3 text-[13.5px] font-medium">
+            <span class="nav-icon-wrap w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            </span>
+            <span>Support</span>
+          </button>
+          <button onclick="showToast('Session administrateur verrouillée')" class="nav-btn w-[calc(100%-18px)] flex items-center gap-3 text-[13.5px] font-medium">
+            <span class="nav-icon-wrap w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            </span>
+            <span>Déconnexion</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CARTE INFÉRIEURE (Pile de livres + jauge technique) -->
+      <div class="mx-4 mt-14 mb-1 relative">
+        <div class="relative z-10 -mt-12 px-3 flex items-end gap-2 pointer-events-none">
+          <svg class="w-24 h-24 drop-shadow-sm shrink-0" viewBox="0 0 110 105" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M55 8L18 23L55 37L92 23L55 8Z" fill="#1E1B4B"/>
+            <path d="M32 30V41C32 46 42.3 50 55 50C67.7 50 78 46 78 41V30L55 39L32 30Z" fill="#1E1B4B"/>
+            <path d="M84 26V44" stroke="#EEF0FF" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="84" cy="46" r="3" fill="#EEF0FF"/>
+            <rect x="24" y="54" width="60" height="13" rx="3.5" fill="#1E1B4B"/>
+            <path d="M29 58.5H77" stroke="#5B4FE9" stroke-width="2" stroke-linecap="round"/>
+            <rect x="19" y="69" width="64" height="14" rx="3.5" fill="#1E1B4B"/>
+            <path d="M25 74H75" stroke="#EEF0FF" stroke-width="2" stroke-linecap="round"/>
+            <rect x="23" y="85" width="62" height="14" rx="3.5" fill="#1E1B4B"/>
+            <path d="M29 90H78" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div class="w-12 h-12 rounded-full bg-savoir-violetSoft border-[2.5px] border-white mb-6 shadow-xs shrink-0"></div>
+        </div>
+
+        <div class="-mt-10 pt-12 pb-4 px-5 rounded-[22px] bg-white/12 text-white relative overflow-hidden">
+          <svg class="absolute right-0 bottom-0 w-24 h-24 text-white/5 pointer-events-none" viewBox="0 0 100 100" fill="currentColor">
+            <rect x="65" y="15" width="35" height="85" rx="4"/>
+            <rect x="38" y="42" width="30" height="58" rx="4"/>
+            <rect x="12" y="68" width="28" height="32" rx="4"/>
+          </svg>
+          <div class="relative z-10 text-left">
+            <div class="flex items-center justify-between text-xs font-semibold text-white">
+              <span>Stockage Vidéo</span>
+              <span class="font-mono text-emerald-100">64.2 / 100 Go</span>
+            </div>
+            <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden mt-2.5">
+              <div class="h-full bg-savoir-violetSoft w-[64%] rounded-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- CONTENEUR PRINCIPAL TRANSLUCIDE                           -->
+    <!-- ========================================================= -->
+    <div class="flex-1 workspace-glass flex flex-col min-w-0 overflow-hidden relative">
+      <div class="workspace-scoop-top"></div>
+      <div class="workspace-scoop-bottom"></div>
+
+      <!-- TOPBAR INTERNE -->
+      <header class="h-16 topbar-glass px-5 flex items-center justify-between gap-4 shrink-0 relative z-10">
+        <div class="flex items-center gap-3 flex-1">
+          <button onclick="toggleSidebar()" class="w-9 h-9 rounded-full icon-circle-soft flex items-center justify-center text-savoir-muted dark:text-slate-300 hover:text-savoir-violet dark:hover:text-indigo-300 transition" title="Afficher/Masquer le menu">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+
+          <!-- Barre de recherche globale -->
+          <div class="relative w-full max-w-md hidden sm:block">
+            <span class="absolute inset-y-0 left-3.5 flex items-center text-savoir-muted dark:text-slate-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </span>
+            <input id="globalSearch" type="text" placeholder="Rechercher une leçon, un dossier, un élève ou une cohorte..." 
+              class="w-full pl-10 pr-4 py-1.5 text-sm rounded-full glass-sub text-savoir-ink dark:text-slate-100 focus:bg-white/85 dark:focus:bg-slate-900/80 focus:outline-none focus:border-savoir-violet transition placeholder:text-savoir-muted/80 dark:placeholder:text-slate-400">
+          </div>
+        </div>
+
+        <!-- Actions rapides + Sélecteur Mode Jour / Sombre -->
+        <div class="flex items-center gap-3">
+          <!-- Sélecteur Mode Jour / Sombre -->
+          <div class="inline-flex items-center p-1 rounded-full icon-circle-soft" role="group" aria-label="Sélecteur de thème">
+            <button id="btnLightMode" type="button" onclick="setTheme('light')"
+              class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              <span>Jour</span>
+            </button>
+            <button id="btnDarkMode" type="button" onclick="setTheme('dark')"
+              class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+              <span>Sombre</span>
+            </button>
+          </div>
+
+          <button onclick="switchTab('upload')" class="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-full bg-savoir-green text-white hover:bg-savoir-greenDark shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <span class="hidden md:inline">Publier une leçon</span>
+          </button>
+
+          <button class="w-9 h-9 rounded-full icon-pastel-badge text-savoir-violetDark dark:text-indigo-200 font-semibold text-xs flex items-center justify-center transition" title="Compte Administrateur">
+            AD
+          </button>
+        </div>
+      </header>
+
+      <!-- ZONE DE CONTENU SCROLLABLE -->
+      <main class="flex-1 p-6 overflow-y-auto relative z-10">
+
+        <!-- ========================================================= -->
+        <!-- SECTION 1 : TÉLÉVERSEMENT & ÉDITEUR INTÉGRÉ               -->
+        <!-- ========================================================= -->
+        <section id="tab-upload" class="tab-panel space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-semibold tracking-tight text-savoir-ink dark:text-white">Téléversement & Éditeur de leçon</h1>
+              <p class="text-sm text-savoir-muted dark:text-slate-300 mt-0.5">Importez une vidéo, renseignez les métadonnées pédagogiques et éditez votre timeline.</p>
+            </div>
+            <div class="flex gap-3">
+              <button onclick="showToast('Brouillon enregistré dans Savoir+')" class="px-4 py-2 text-sm font-medium rounded-xl glass-sub text-savoir-ink dark:text-slate-100 hover:bg-white/75 dark:hover:bg-slate-800/75 transition">Enregistrer brouillon</button>
+              <button onclick="publishLesson()" class="px-5 py-2 text-sm font-semibold rounded-xl bg-savoir-green text-white hover:bg-savoir-greenDark shadow-sm transition">Publier la leçon</button>
+            </div>
+          </div>
+
+          <!-- Zone Glisser-Déposer -->
+          <div id="dropZone" class="border-2 border-dashed border-savoir-violet/45 dark:border-indigo-400/45 rounded-2xl p-8 text-center glass-panel transition cursor-pointer">
+            <input type="file" id="videoFileInput" accept="video/*" class="hidden" />
+            <div id="dropZoneContent" class="flex flex-col items-center">
+              <div class="w-16 h-16 rounded-full icon-pastel-badge flex items-center justify-center mb-4">
+                <svg class="w-7 h-7 text-savoir-violet dark:text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              </div>
+              <p class="text-base font-semibold text-savoir-ink dark:text-white">Glissez et déposez vos fichiers vidéo ici</p>
+              <p class="text-xs text-savoir-muted dark:text-slate-300 mt-1 mb-5">MP4, WebM ou MOV jusqu'à 4 Go. Transcodage adaptatif automatique.</p>
+              <div class="flex flex-wrap justify-center gap-3">
+                <button type="button" onclick="document.getElementById('videoFileInput').click()" class="px-4 py-2 bg-savoir-violet text-white text-sm font-semibold rounded-xl hover:bg-savoir-violetDark transition shadow-sm">Sélectionner un fichier</button>
+                <button type="button" onclick="simulateUpload('Architecture_Moderne_SavoirPlus.mp4')" class="px-4 py-2 glass-sub text-savoir-ink dark:text-slate-100 text-sm font-medium rounded-xl hover:border-savoir-green transition">Simuler un import</button>
+              </div>
+            </div>
+
+            <!-- Barre de progression d'import -->
+            <div id="uploadProgressBox" class="hidden max-w-lg mx-auto mt-2">
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span id="uploadFileName" class="text-savoir-ink dark:text-slate-100">Chargement...</span>
+                <span id="uploadPercent" class="text-savoir-greenDark dark:text-emerald-300">0%</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/60 dark:bg-slate-800/70 rounded-full overflow-hidden">
+                <div id="uploadBar" class="h-full bg-gradient-to-r from-savoir-violet to-savoir-green transition-all duration-150 w-0"></div>
+              </div>
+              <p id="uploadStatus" class="text-xs text-savoir-muted dark:text-slate-300 mt-2">Vérification HD & génération de la timeline...</p>
+            </div>
+          </div>
+
+          <!-- Grille : Formulaire de métadonnées + Éditeur Intégré -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Formulaire de Métadonnées (5 cols) -->
+            <div class="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-white/60 dark:border-white/15 pb-3">
+                <h2 class="font-semibold text-base text-savoir-ink dark:text-white">Détails & Métadonnées</h2>
+                <span class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-violet dark:text-indigo-300">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </span>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-1">Titre de la leçon (obligatoire)</label>
+                <input id="metaTitle" type="text" value="Module 04 : Maîtriser les Hooks React avancés" class="w-full px-3 py-2 text-sm rounded-lg glass-sub text-savoir-ink dark:text-slate-100 focus:bg-white/80 dark:focus:bg-slate-900/80 focus:outline-none focus:border-savoir-violet">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-1">Description pédagogique</label>
+                <textarea id="metaDesc" rows="3" class="w-full px-3 py-2 text-sm rounded-lg glass-sub text-savoir-ink dark:text-slate-100 focus:bg-white/80 dark:focus:bg-slate-900/80 focus:outline-none focus:border-savoir-violet">Dans cette leçon, nous explorons useMemo, useCallback et la création de hooks personnalisés avec des exercices concrets.</textarea>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-1">Dossier / Cours</label>
+                  <select id="metaFolder" class="w-full px-3 py-2 text-sm rounded-lg glass-sub text-savoir-ink dark:text-slate-100 focus:outline-none focus:border-savoir-violet">
+                    <option class="bg-white dark:bg-slate-900">React & TypeScript</option>
+                    <option class="bg-white dark:bg-slate-900">Architecture Node.js</option>
+                    <option class="bg-white dark:bg-slate-900">Design System Figma</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-1">Visibilité</label>
+                  <select id="metaVisibility" class="w-full px-3 py-2 text-sm rounded-lg glass-sub text-savoir-ink dark:text-slate-100 focus:outline-none focus:border-savoir-violet">
+                    <option value="published" class="bg-white dark:bg-slate-900">Publiée (Visible)</option>
+                    <option value="cohort" class="bg-white dark:bg-slate-900">Restreinte (Cohortes)</option>
+                    <option value="scheduled" class="bg-white dark:bg-slate-900">Planifiée</option>
+                    <option value="draft" class="bg-white dark:bg-slate-900">Brouillon</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Sélection de miniature -->
+              <div>
+                <label class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-2">Miniature de la leçon</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" onclick="selectThumb(this)" class="thumb-opt ring-2 ring-savoir-violet rounded-xl overflow-hidden aspect-video bg-gradient-to-br from-savoir-violet to-indigo-800 flex items-center justify-center text-[11px] text-white font-semibold p-1">Frame 00:42</button>
+                  <button type="button" onclick="selectThumb(this)" class="thumb-opt rounded-xl overflow-hidden aspect-video bg-gradient-to-br from-savoir-green to-teal-700 flex items-center justify-center text-[11px] text-white font-semibold p-1">Frame 04:15</button>
+                  <button type="button" onclick="showToast('Sélecteur d\'image personnalisé ouvert')" class="rounded-xl border border-dashed border-savoir-muted/50 dark:border-slate-500 glass-sub aspect-video flex flex-col items-center justify-center text-[11px] text-savoir-muted dark:text-slate-300 hover:border-savoir-green hover:text-savoir-greenDark dark:hover:text-emerald-300 transition">
+                    <span>+ Importer</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Supports joints -->
+              <div>
+                <label class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-1">Ressources téléchargeables (PDF, Code)</label>
+                <div class="flex items-center justify-between px-3 py-2.5 rounded-xl glass-sub text-xs">
+                  <span class="flex items-center gap-2.5 font-medium text-savoir-ink dark:text-slate-100">
+                    <span class="w-7 h-7 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-violet dark:text-indigo-300 shrink-0">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    </span>
+                    <span>Fiche_Memo_Hooks.pdf <span class="text-savoir-muted dark:text-slate-400">(1.4 Mo)</span></span>
+                  </span>
+                  <button onclick="this.parentElement.remove()" class="text-savoir-violet dark:text-indigo-300 font-medium hover:underline">Retirer</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Éditeur Vidéo Intégré (7 cols) -->
+            <div class="lg:col-span-7 glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/60 dark:border-white/15 pb-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-violet dark:text-indigo-300">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  </span>
+                  <h2 class="font-semibold text-base text-savoir-ink dark:text-white">Éditeur vidéo intégré</h2>
+                  <span class="px-2 py-0.5 text-[10px] rounded-full bg-savoir-violetSoft/80 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-300 font-semibold tracking-wide">TIMELINE</span>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="addEditorMarker('chapter')" class="px-3 py-1.5 text-xs rounded-full bg-savoir-violetSoft/90 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-300 hover:bg-savoir-violet hover:text-white transition font-semibold">+ Chapitre</button>
+                  <button onclick="addEditorMarker('quiz')" class="px-3 py-1.5 text-xs rounded-full bg-savoir-greenSoft/90 dark:bg-emerald-500/25 text-savoir-greenDark dark:text-emerald-300 hover:bg-savoir-green hover:text-white transition font-semibold">+ Point Quiz</button>
+                  <button onclick="toggleTrimMode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full glass-sub text-savoir-ink dark:text-slate-100 hover:bg-white/75 dark:hover:bg-slate-800/75 transition font-medium">
+                    <svg class="w-3.5 h-3.5 text-savoir-muted dark:text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"/></svg>
+                    <span>Rogner</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Lecteur vidéo Preview -->
+              <div class="relative aspect-video bg-[#1A1642]/92 rounded-xl overflow-hidden flex items-center justify-center shadow-inner">
+                <video id="studioVideo" class="w-full h-full object-contain hidden" controls></video>
+                <div id="mockVideoPlayer" class="w-full h-full bg-gradient-to-tr from-[#1A1642]/95 via-[#2B246D]/90 to-[#0D5B47]/90 flex flex-col items-center justify-center relative">
+                  <div class="text-center px-6">
+                    <span class="px-2.5 py-1 rounded-full bg-white/15 text-white text-xs font-mono mb-3 inline-block">PRÉVISUALISATION SAVOIR+ 1080p</span>
+                    <h3 id="previewOverlayTitle" class="text-white text-xl font-semibold">Module 04 : Maîtriser les Hooks React</h3>
+                    <p id="previewTimeDisplay" class="text-emerald-300 font-mono text-sm mt-2">02:14 / 12:30</p>
+                  </div>
+                  <button onclick="toggleMockPlay()" id="mockPlayBtn" class="mt-4 w-12 h-12 rounded-full bg-savoir-green text-white flex items-center justify-center hover:scale-105 hover:bg-savoir-greenDark transition shadow-lg">
+                    <svg class="w-6 h-6 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Timeline multipiste -->
+              <div class="glass-sub rounded-xl p-3.5 space-y-3">
+                <div class="flex justify-between items-center text-[11px] font-mono text-savoir-muted dark:text-slate-300">
+                  <span>00:00</span>
+                  <span>03:00</span>
+                  <span>06:00</span>
+                  <span>09:00</span>
+                  <span>12:30</span>
+                </div>
+
+                <!-- Piste Vidéo -->
+                <div class="relative h-10 bg-white/60 dark:bg-slate-900/60 rounded-lg overflow-hidden flex items-center border border-white/80 dark:border-white/15">
+                  <div id="trimRange" class="absolute inset-y-0 left-[5%] right-[8%] bg-savoir-violet/20 dark:bg-indigo-500/25 border-x-4 border-savoir-violet flex items-center justify-around px-2">
+                    <span class="text-[10px] text-savoir-violetDark dark:text-indigo-200 font-mono font-semibold truncate">Piste Vidéo + Audio (Rogner : 00:35 - 11:30)</span>
+                  </div>
+                  <input id="timelineScrubber" type="range" min="0" max="750" value="134" oninput="scrubPreview(this.value)" class="relative z-10 w-full opacity-0 cursor-pointer h-full">
+                  <div id="playhead" class="absolute top-0 bottom-0 w-0.5 bg-savoir-green pointer-events-none" style="left: 18%;">
+                    <div class="w-3 h-3 bg-savoir-green rounded-full -ml-[5px] -mt-1 shadow"></div>
+                  </div>
+                </div>
+
+                <!-- Piste Marqueurs -->
+                <div>
+                  <p class="text-[11px] font-semibold text-savoir-muted dark:text-slate-300 mb-1.5">Chapitres & Interactions générés :</p>
+                  <div id="markersList" class="flex flex-wrap gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-savoir-violetSoft/85 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-200 border border-savoir-violet/25 dark:border-indigo-400/30">
+                      <b class="font-mono">00:00</b> Introduction <button onclick="this.parentElement.remove()" class="hover:text-savoir-ink dark:hover:text-white ml-1" title="Supprimer">×</button>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-savoir-violetSoft/85 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-200 border border-savoir-violet/25 dark:border-indigo-400/30">
+                      <b class="font-mono">03:15</b> useMemo en pratique <button onclick="this.parentElement.remove()" class="hover:text-savoir-ink dark:hover:text-white ml-1" title="Supprimer">×</button>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-savoir-greenSoft/85 dark:bg-emerald-500/25 text-savoir-greenDark dark:text-emerald-200 border border-savoir-green/30">
+                      <b class="font-mono">06:40</b> Quiz : Dépendances <button onclick="this.parentElement.remove()" class="hover:text-savoir-ink dark:hover:text-white ml-1" title="Supprimer">×</button>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- SECTION 2 : ARBORESCENCE & CATALOGUE                      -->
+        <!-- ========================================================= -->
+        <section id="tab-catalog" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-semibold tracking-tight text-savoir-ink dark:text-white">Arborescence & Catalogue des cours</h1>
+              <p class="text-sm text-savoir-muted dark:text-slate-300 mt-0.5">Explorez vos dossiers de formation, gérez vos playlists et réorganisez les leçons par glisser-déposer.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="createNewFolder()" class="px-4 py-2 text-sm font-medium rounded-xl glass-sub text-savoir-ink dark:text-slate-100 hover:bg-white/75 dark:hover:bg-slate-800/75 transition">+ Nouveau dossier</button>
+              <button onclick="switchTab('upload')" class="px-4 py-2 text-sm font-semibold rounded-xl bg-savoir-green text-white hover:bg-savoir-greenDark shadow-sm transition">+ Ajouter une leçon</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Explorateur de fichiers (4 cols) -->
+            <div class="lg:col-span-4 glass-panel rounded-2xl p-4 space-y-4">
+              <div class="flex items-center justify-between border-b border-white/60 dark:border-white/15 pb-2.5">
+                <h2 class="font-semibold text-xs uppercase tracking-wider text-savoir-muted dark:text-slate-300">Explorateur de cours</h2>
+                <span class="text-xs font-semibold text-savoir-violet dark:text-indigo-300">3 Chaînes</span>
+              </div>
+
+              <div id="folderTree" class="space-y-1 text-sm select-none">
+                <div>
+                  <div onclick="toggleTreeNode('tree-dev', this)" class="flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-white/55 dark:hover:bg-white/10 cursor-pointer font-semibold text-savoir-ink dark:text-slate-100">
+                    <div class="flex items-center gap-2">
+                      <svg class="arrow w-3.5 h-3.5 text-savoir-muted dark:text-slate-400 transition-transform rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                      <span class="w-6 h-6 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-violet dark:text-indigo-300">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                      </span>
+                      <span>Développement Web</span>
+                    </div>
+                    <span class="text-xs text-savoir-muted dark:text-slate-400">12</span>
+                  </div>
+                  <div id="tree-dev" class="pl-6 space-y-1 mt-1">
+                    <div onclick="selectFolder('react', this)" class="folder-item bg-savoir-violetSoft/85 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-200 font-semibold flex items-center justify-between px-2.5 py-1.5 rounded-xl cursor-pointer">
+                      <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"/></svg>
+                        <span>React & TypeScript</span>
+                      </span>
+                      <span class="text-xs">4</span>
+                    </div>
+                    <div onclick="selectFolder('node', this)" class="folder-item flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-white/55 dark:hover:bg-white/10 text-savoir-ink dark:text-slate-200 cursor-pointer">
+                      <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-savoir-muted dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"/></svg>
+                        <span>Architecture Node.js</span>
+                      </span>
+                      <span class="text-xs text-savoir-muted dark:text-slate-400">3</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div onclick="toggleTreeNode('tree-design', this)" class="flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-white/55 dark:hover:bg-white/10 cursor-pointer font-semibold text-savoir-ink dark:text-slate-100">
+                    <div class="flex items-center gap-2">
+                      <svg class="arrow w-3.5 h-3.5 text-savoir-muted dark:text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                      <span class="w-6 h-6 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-greenDark dark:text-emerald-300">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                      </span>
+                      <span>Design UI / UX</span>
+                    </div>
+                    <span class="text-xs text-savoir-muted dark:text-slate-400">5</span>
+                  </div>
+                  <div id="tree-design" class="hidden pl-6 space-y-1 mt-1">
+                    <div onclick="selectFolder('figma', this)" class="folder-item flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-white/55 dark:hover:bg-white/10 text-savoir-ink dark:text-slate-200 cursor-pointer">
+                      <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-savoir-muted dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"/></svg>
+                        <span>Design System Figma</span>
+                      </span>
+                      <span class="text-xs text-savoir-muted dark:text-slate-400">2</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Playlists / Parcours -->
+              <div class="pt-4 border-t border-white/60 dark:border-white/15">
+                <div class="flex items-center justify-between mb-2.5">
+                  <h3 class="font-semibold text-xs uppercase tracking-wider text-savoir-muted dark:text-slate-300">Playlists & Chaînes actives</h3>
+                  <button onclick="showToast('Nouvelle playlist créée')" class="text-xs font-semibold text-savoir-violet dark:text-indigo-300 hover:underline">+ Créer</button>
+                </div>
+                <div class="space-y-2">
+                  <div class="p-3 rounded-xl glass-sub flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-greenDark dark:text-emerald-300 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                      </span>
+                      <div>
+                        <p class="text-xs font-semibold text-savoir-ink dark:text-slate-100">Parcours Fullstack 2026</p>
+                        <p class="text-[11px] text-savoir-muted dark:text-slate-300">14 leçons • 4h 20m</p>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-savoir-greenSoft/90 dark:bg-emerald-500/20 text-savoir-greenDark dark:text-emerald-300">Public</span>
+                  </div>
+                  <div class="p-3 rounded-xl glass-sub flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-violet dark:text-indigo-300 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                      </span>
+                      <div>
+                        <p class="text-xs font-semibold text-savoir-ink dark:text-slate-100">Bootcamp Intensif Juin</p>
+                        <p class="text-[11px] text-savoir-muted dark:text-slate-300">8 leçons • Cohorte Alpha</p>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-savoir-violetSoft/90 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-300">Privé</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Catalogue & Réorganisation Visuelle (8 cols) -->
+            <div class="lg:col-span-8 glass-panel rounded-2xl p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/60 dark:border-white/15">
+                <div>
+                  <h2 id="currentFolderTitle" class="font-semibold text-lg text-savoir-ink dark:text-white">React & TypeScript</h2>
+                  <p class="text-xs text-savoir-muted dark:text-slate-300">Maintenez la poignée à gauche d'une leçon pour réorganiser visuellement l'ordre de diffusion.</p>
+                </div>
+                <span class="text-xs font-medium px-3 py-1 rounded-full bg-savoir-greenSoft/90 dark:bg-emerald-500/20 text-savoir-greenDark dark:text-emerald-300">Ordre synchronisé</span>
+              </div>
+
+              <div id="sortableCatalog" class="mt-4 space-y-2.5">
+                <!-- Généré par JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- SECTION 3 : CONTRÔLE DES ACCÈS, COHORTES & DROITS         -->
+        <!-- ========================================================= -->
+        <section id="tab-access" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-semibold tracking-tight text-savoir-ink dark:text-white">Contrôle des accès, Cohortes & Verrouillage</h1>
+              <p class="text-sm text-savoir-muted dark:text-slate-300 mt-0.5">Créez des groupes d'élèves, configurez la matrice des permissions et verrouillez vos publications.</p>
+            </div>
+            <button onclick="openCohortModal()" class="px-4 py-2 text-sm font-semibold rounded-xl bg-savoir-violet text-white hover:bg-savoir-violetDark shadow-sm transition">+ Créer une cohorte</button>
+          </div>
+
+          <div id="cohortsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Généré par JS -->
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 glass-panel rounded-2xl p-5 overflow-x-auto">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-semibold text-base text-savoir-ink dark:text-white">Matrice de droits (RBAC)</h2>
+                <span class="text-xs text-savoir-muted dark:text-slate-300">Cliquez pour activer / révoquer</span>
+              </div>
+              <table class="w-full text-sm text-left">
+                <thead>
+                  <tr class="border-b border-white/60 dark:border-white/15 text-xs text-savoir-muted dark:text-slate-300 uppercase bg-white/45 dark:bg-slate-800/50">
+                    <th class="py-2.5 px-3 rounded-l-lg">Permission</th>
+                    <th class="py-2.5 px-3 text-center">Admin</th>
+                    <th class="py-2.5 px-3 text-center">Formateur</th>
+                    <th class="py-2.5 px-3 text-center">Cohorte VIP</th>
+                    <th class="py-2.5 px-3 text-center rounded-r-lg">Élève</th>
+                  </tr>
+                </thead>
+                <tbody id="permissionsTableBody" class="divide-y divide-white/50 dark:divide-white/10">
+                  <!-- Généré par JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-white/60 dark:border-white/15 pb-3">
+                <h2 class="font-semibold text-base text-savoir-ink dark:text-white">Verrouillage des publications</h2>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-savoir-violetSoft/90 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-300 font-semibold">Drip & Prérequis</span>
+              </div>
+
+              <div id="locksList" class="space-y-3">
+                <!-- Généré par JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- SECTION 4 : STATISTIQUES & SUIVI PAR ÉLÈVE                -->
+        <!-- ========================================================= -->
+        <section id="tab-analytics" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-semibold tracking-tight text-savoir-ink dark:text-white">Statistiques & Suivi pédagogique</h1>
+              <p class="text-sm text-savoir-muted dark:text-slate-300 mt-0.5">Analysez la rétention vidéo, les taux de complétion et l'historique détaillé par élève.</p>
+            </div>
+            <select class="px-3 py-2 text-sm rounded-xl glass-sub text-savoir-ink dark:text-slate-100 focus:outline-none focus:border-savoir-violet">
+              <option class="bg-white dark:bg-slate-900">28 derniers jours</option>
+              <option class="bg-white dark:bg-slate-900">7 derniers jours</option>
+              <option class="bg-white dark:bg-slate-900">Depuis le début</option>
+            </select>
+          </div>
+
+          <!-- KPIs Principaux -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="glass-panel rounded-[20px] p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-savoir-ink dark:text-slate-100">Complétion moyenne</span>
+                <span class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-greenDark dark:text-emerald-300">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                </span>
+              </div>
+              <div class="my-3 text-3xl font-semibold tracking-tight text-savoir-ink dark:text-white tabular-nums">78.4%</div>
+              <div class="flex items-center justify-between text-xs text-savoir-muted dark:text-slate-300">
+                <span>Moyenne globale</span>
+                <span class="inline-flex items-center gap-1.5 font-medium text-savoir-ink dark:text-slate-100">
+                  <span class="w-2 h-2 rounded-full bg-savoir-green"></span>+4.2%
+                </span>
+              </div>
+            </div>
+
+            <div class="kpi-card-featured rounded-[20px] p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-savoir-violetDeep dark:text-white">Temps de visionnage</span>
+                <span class="w-8 h-8 rounded-full icon-circle-soft flex items-center justify-center text-savoir-violetDark dark:text-indigo-200">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                </span>
+              </div>
+              <div class="my-3 text-3xl font-semibold tracking-tight text-savoir-violetDeep dark:text-white tabular-nums">1 428 h</div>
+              <div class="flex items-center justify-between text-xs text-savoir-ink/75 dark:text-slate-200">
+                <span>Heures cumulées</span>
+                <span class="inline-flex items-center gap-1.5 font-semibold text-savoir-violetDeep dark:text-white">
+                  <span class="w-2 h-2 rounded-full bg-savoir-violet dark:bg-indigo-300"></span>+12%
+                </span>
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-[20px] p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-savoir-ink dark:text-slate-100">Élèves actifs</span>
+                <span class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-violet dark:text-indigo-300">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                </span>
+              </div>
+              <div class="my-3 text-3xl font-semibold tracking-tight text-savoir-ink dark:text-white tabular-nums">214</div>
+              <div class="flex items-center justify-between text-xs text-savoir-muted dark:text-slate-300">
+                <span>Sur 240 inscrits</span>
+                <span class="inline-flex items-center gap-1.5 font-medium text-savoir-ink dark:text-slate-100">
+                  <span class="w-2 h-2 rounded-full bg-savoir-violet dark:bg-indigo-300"></span>Cohortes
+                </span>
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-[20px] p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-savoir-ink dark:text-slate-100">Score moyen quiz</span>
+                <span class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-greenDark dark:text-emerald-300">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+              </div>
+              <div class="my-3 text-3xl font-semibold tracking-tight text-savoir-ink dark:text-white tabular-nums">16.4 / 20</div>
+              <div class="flex items-center justify-between text-xs text-savoir-muted dark:text-slate-300">
+                <span>Évaluations</span>
+                <span class="inline-flex items-center gap-1.5 font-medium text-savoir-ink dark:text-slate-100">
+                  <span class="w-2 h-2 rounded-full bg-savoir-green"></span>Optimal
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Graphique de Rétention + Complétion par module -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 glass-panel rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="font-semibold text-base text-savoir-ink dark:text-white">Courbe de rétention d'audience</h2>
+                  <p class="text-xs text-savoir-muted dark:text-slate-300">Pourcentage d'élèves présents tout au long de la leçon moyenne</p>
+                </div>
+                <span class="text-xs font-mono font-semibold text-savoir-violet dark:text-indigo-300">78% à la fin</span>
+              </div>
+
+              <div class="w-full h-52 relative">
+                <svg viewBox="0 0 600 180" class="w-full h-full overflow-visible">
+                  <line x1="0" y1="20" x2="600" y2="20" stroke="rgba(148,163,184,0.35)" stroke-dasharray="4"/>
+                  <line x1="0" y1="80" x2="600" y2="80" stroke="rgba(148,163,184,0.35)" stroke-dasharray="4"/>
+                  <line x1="0" y1="140" x2="600" y2="140" stroke="rgba(148,163,184,0.35)" stroke-dasharray="4"/>
+                  <text x="0" y="15" class="text-[10px] fill-slate-500 dark:fill-slate-300">100%</text>
+                  <text x="0" y="75" class="text-[10px] fill-slate-500 dark:fill-slate-300">50%</text>
+                  <text x="0" y="135" class="text-[10px] fill-slate-500 dark:fill-slate-300">0%</text>
+                  <defs>
+                    <linearGradient id="savoirAreaGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#5B4FE9" stop-opacity="0.32"/>
+                      <stop offset="100%" stop-color="#10B981" stop-opacity="0.06"/>
+                    </linearGradient>
+                    <linearGradient id="savoirLineGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#5B4FE9"/>
+                      <stop offset="100%" stop-color="#10B981"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M 30 22 C 120 26, 200 42, 300 48 C 400 54, 480 45, 590 62 L 590 140 L 30 140 Z" fill="url(#savoirAreaGrad)"/>
+                  <path d="M 30 22 C 120 26, 200 42, 300 48 C 400 54, 480 45, 590 62" fill="none" stroke="url(#savoirLineGrad)" stroke-width="3.5" stroke-linecap="round"/>
+                  <text x="30" y="162" class="text-[10px] fill-slate-600 dark:fill-slate-300">00:00 (Intro)</text>
+                  <text x="275" y="162" class="text-[10px] fill-slate-600 dark:fill-slate-300">06:00 (Démo)</text>
+                  <text x="530" y="162" class="text-[10px] fill-slate-600 dark:fill-slate-300">12:30 (Fin)</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Taux de complétion par module -->
+            <div class="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-4">
+              <h2 class="font-semibold text-base text-savoir-ink dark:text-white">Taux de complétion par leçon</h2>
+              <div class="space-y-3.5 text-sm">
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5"><span class="font-medium text-savoir-ink dark:text-slate-100">01. Introduction à React 19</span><span class="font-semibold text-savoir-greenDark dark:text-emerald-300 tabular-nums">94%</span></div>
+                  <div class="w-full h-2.5 bg-white/60 dark:bg-slate-800/70 rounded-full overflow-hidden"><div class="h-full bg-savoir-green w-[94%] rounded-full"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5"><span class="font-medium text-savoir-ink dark:text-slate-100">02. Gestion d'état & Context</span><span class="font-semibold text-savoir-violet dark:text-indigo-300 tabular-nums">82%</span></div>
+                  <div class="w-full h-2.5 bg-white/60 dark:bg-slate-800/70 rounded-full overflow-hidden"><div class="h-full bg-savoir-violet w-[82%] rounded-full"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5"><span class="font-medium text-savoir-ink dark:text-slate-100">03. Hooks avancés & Perf</span><span class="font-semibold text-savoir-violet dark:text-indigo-300 tabular-nums">67%</span></div>
+                  <div class="w-full h-2.5 bg-white/60 dark:bg-slate-800/70 rounded-full overflow-hidden"><div class="h-full bg-savoir-violet/75 w-[67%] rounded-full"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5"><span class="font-medium text-savoir-ink dark:text-slate-100">04. Tests E2E avec Playwright</span><span class="font-semibold text-savoir-muted dark:text-slate-300 tabular-nums">51%</span></div>
+                  <div class="w-full h-2.5 bg-white/60 dark:bg-slate-800/70 rounded-full overflow-hidden"><div class="h-full bg-slate-400 w-[51%] rounded-full"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Historique par élève -->
+          <div class="glass-panel rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+              <h2 class="font-semibold text-base text-savoir-ink dark:text-white">Historique & Suivi par élève</h2>
+              <input id="studentSearch" oninput="renderStudents()" type="text" placeholder="Filtrer par nom ou cohorte..." class="px-3.5 py-2 text-sm rounded-xl glass-sub text-savoir-ink dark:text-slate-100 focus:bg-white/80 dark:focus:bg-slate-900/80 focus:outline-none focus:border-savoir-violet placeholder:text-savoir-muted dark:placeholder:text-slate-400">
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead>
+                  <tr class="border-b border-white/60 dark:border-white/15 text-xs text-savoir-muted dark:text-slate-300 uppercase bg-white/45 dark:bg-slate-800/50">
+                    <th class="py-3 px-3 rounded-l-lg">Élève</th>
+                    <th class="py-3 px-4">Cohorte</th>
+                    <th class="py-3 px-4">Complétion globale</th>
+                    <th class="py-3 px-4">Dernière leçon vue</th>
+                    <th class="py-3 px-4 text-right rounded-r-lg">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody" class="divide-y divide-white/50 dark:divide-white/10">
+                  <!-- Généré par JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- TIROIR LATÉRAL : HISTORIQUE DÉTAILLÉ D'UN ÉLÈVE -->
+  <div id="studentDrawer" class="fixed inset-y-0 right-0 w-full max-w-md drawer-glass shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-white/60 dark:border-white/15 flex items-center justify-between bg-white/40 dark:bg-slate-900/40">
+      <div class="flex items-center gap-3">
+        <div id="drawerAvatar" class="w-10 h-10 rounded-full icon-pastel-badge text-savoir-violetDark dark:text-indigo-200 font-semibold flex items-center justify-center"></div>
+        <div>
+          <h3 id="drawerName" class="font-semibold text-base text-savoir-ink dark:text-white">Nom de l'élève</h3>
+          <p id="drawerCohort" class="text-xs text-savoir-muted dark:text-slate-300">Cohorte</p>
+        </div>
+      </div>
+      <button onclick="closeStudentDrawer()" class="w-8 h-8 rounded-full icon-circle-soft flex items-center justify-center text-savoir-muted dark:text-slate-300 hover:text-savoir-ink dark:hover:text-white" aria-label="Fermer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="drawerContent" class="p-5 overflow-y-auto flex-1 space-y-4">
+      <!-- Historique injecté par JS -->
+    </div>
+  </div>
+
+  <!-- MODAL CRÉATION COHORTE -->
+  <div id="cohortModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white/92 dark:bg-slate-900/92 backdrop-blur-lg border border-white dark:border-white/15 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-lg font-semibold text-savoir-ink dark:text-white">Créer une nouvelle cohorte</h3>
+      <div>
+        <label class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-1">Nom de la cohorte</label>
+        <input id="newCohortName" type="text" placeholder="Ex: Promo Automne 2026" class="w-full px-3 py-2 text-sm rounded-lg bg-savoir-bg dark:bg-slate-800 border border-savoir-border dark:border-slate-700 text-savoir-ink dark:text-white focus:outline-none focus:border-savoir-violet">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-1">Nombre initial d'élèves</label>
+        <input id="newCohortCount" type="number" value="25" class="w-full px-3 py-2 text-sm rounded-lg bg-savoir-bg dark:bg-slate-800 border border-savoir-border dark:border-slate-700 text-savoir-ink dark:text-white focus:outline-none focus:border-savoir-violet">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeCohortModal()" class="px-4 py-2 text-sm font-medium rounded-xl bg-savoir-soft dark:bg-slate-800 text-savoir-ink dark:text-slate-200 hover:bg-savoir-border dark:hover:bg-slate-700">Annuler</button>
+        <button onclick="saveNewCohort()" class="px-4 py-2 text-sm font-semibold rounded-xl bg-savoir-green text-white hover:bg-savoir-greenDark">Créer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-savoir-ink dark:bg-slate-800 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transform translate-y-20 opacity-0 transition-all duration-300 z-50 border-l-4 border-savoir-green"></div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT INTERACTIF                                     -->
+  <!-- ========================================================= -->
+  <script>
+    // --- GESTION DU MODE JOUR / SOMBRE ---
+    function setTheme(mode, silent = false) {
+      const html = document.documentElement;
+      const btnLight = document.getElementById('btnLightMode');
+      const btnDark = document.getElementById('btnDarkMode');
+
+      if (mode === 'dark') {
+        html.classList.add('dark');
+        btnDark.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-savoir-violet text-white shadow-xs transition';
+        btnLight.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition';
+      } else {
+        html.classList.remove('dark');
+        btnLight.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-savoir-green text-white shadow-xs transition';
+        btnDark.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-savoir-muted hover:text-savoir-ink transition';
+      }
+
+      localStorage.setItem('savoirplus-theme', mode);
+      if (!silent) {
+        showToast(mode === 'dark' ? 'Mode sombre activé' : 'Mode jour activé');
+      }
+    }
+
+    // Initialisation du thème sauvegardé (Mode Jour par défaut)
+    setTheme(localStorage.getItem('savoirplus-theme') || 'light', true);
+
+    // --- EFFET PARALLAXE FLUIDE TYPE WIDGET MOBILE SUR LE FOND ---
+    (function initDynamicBackground() {
+      const layers = document.querySelectorAll('.parallax-wrap');
+      let targetX = 0, targetY = 0;
+      let currentX = 0, currentY = 0;
+
+      window.addEventListener('mousemove', (e) => {
+        targetX = (e.clientX / window.innerWidth) - 0.5;
+        targetY = (e.clientY / window.innerHeight) - 0.5;
+      }, { passive: true });
+
+      function animateParallax() {
+        currentX += (targetX - currentX) * 0.05;
+        currentY += (targetY - currentY) * 0.05;
+
+        layers.forEach(layer => {
+          const depth = parseFloat(layer.dataset.depth || 20);
+          const x = -(currentX * depth);
+          const y = -(currentY * depth);
+          layer.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+        });
+
+        requestAnimationFrame(animateParallax);
+      }
+      requestAnimationFrame(animateParallax);
+    })();
+
+    const ICONS = {
+      grip: `<svg class="w-4 h-4 text-savoir-muted dark:text-slate-400" fill="currentColor" viewBox="0 0 20 20"><path d="M7 4a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm0 6a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm0 6a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm8-12a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm0 6a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm0 6a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/></svg>`,
+      edit: `<svg class="w-4 h-4 text-savoir-violet dark:text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>`,
+      users: `<svg class="w-3.5 h-3.5 text-savoir-violet dark:text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`,
+      lock: `<svg class="w-4 h-4 text-savoir-violet dark:text-indigo-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`,
+      unlock: `<svg class="w-4 h-4 text-savoir-greenDark dark:text-emerald-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>`,
+      folderSub: `<svg class="w-4 h-4 text-savoir-muted dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"/></svg>`
+    };
+
+    function previewCustomLogo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = document.getElementById('sideLogoPreview');
+      img.src = url;
+      img.classList.remove('hidden');
+      document.getElementById('sideLogoPlaceholder').classList.add('hidden');
+      showToast('Logo Savoir+ prévisualisé dans le menu.');
+    }
+
+    const catalogData = {
+      react: [
+        { id: 'v1', title: '01. Introduction à React 19 & Vite', duration: '08:45', status: 'Publiée', views: 214, completion: '94%', thumb: 'from-savoir-violet to-indigo-800' },
+        { id: 'v2', title: '02. Gestion d\'état avec Context & Reducers', duration: '14:20', status: 'Publiée', views: 189, completion: '82%', thumb: 'from-savoir-green to-teal-700' },
+        { id: 'v3', title: '03. Hooks avancés & Optimisation (useMemo)', duration: '12:30', status: 'Cohorte VIP', views: 142, completion: '67%', thumb: 'from-indigo-600 to-savoir-violet' },
+        { id: 'v4', title: '04. Tests E2E automatisés avec Playwright', duration: '18:10', status: 'Verrouillée', views: 65, completion: '51%', thumb: 'from-slate-600 to-slate-800' }
+      ],
+      node: [
+        { id: 'n1', title: '01. API REST sécurisée avec Express', duration: '15:00', status: 'Publiée', views: 170, completion: '88%', thumb: 'from-savoir-green to-emerald-800' },
+        { id: 'n2', title: '02. Authentification JWT & Refresh Tokens', duration: '21:15', status: 'Publiée', views: 152, completion: '76%', thumb: 'from-savoir-violet to-blue-800' },
+        { id: 'n3', title: '03. Streaming vidéo HLS avec FFmpeg', duration: '24:40', status: 'Brouillon', views: 0, completion: '-', thumb: 'from-slate-500 to-slate-700' }
+      ],
+      figma: [
+        { id: 'f1', title: '01. Variables & Tokens de Design System', duration: '11:20', status: 'Publiée', views: 198, completion: '91%', thumb: 'from-savoir-violet to-purple-800' },
+        { id: 'f2', title: '02. Auto-layout complexe & Responsive', duration: '16:05', status: 'Publiée', views: 164, completion: '79%', thumb: 'from-savoir-green to-cyan-700' }
+      ]
+    };
+    let activeFolder = 'react';
+
+    const cohorts = [
+      { id: 1, name: 'Promo Alpha 2026', students: 84, access: 'Accès complet Fullstack', active: true },
+      { id: 2, name: 'VIP Mentorat Juin', students: 32, access: 'Tous cours + Lives', active: true },
+      { id: 3, name: 'Découverte Gratuite', students: 124, access: 'Modules 01 uniquement', active: false }
+    ];
+
+    const permissions = [
+      { label: 'Téléverser & éditer des vidéos', admin: true, teacher: true, vip: false, student: false },
+      { label: 'Gérer les cohortes & verrouillages', admin: true, teacher: false, vip: false, student: false },
+      { label: 'Accès aux leçons verrouillées (VIP)', admin: true, teacher: true, vip: true, student: false },
+      { label: 'Télécharger les supports PDF', admin: true, teacher: true, vip: true, student: true },
+      { label: 'Poster des questions sous les leçons', admin: true, teacher: true, vip: true, student: true }
+    ];
+
+    const pubLocks = [
+      { id: 'l1', title: 'Module 04 : Tests E2E', rule: 'Déverrouiller si Module 03 >= 80%', locked: true },
+      { id: 'l2', title: 'Examen Final & Certification', rule: 'Programmé : 20 Décembre 2026', locked: true },
+      { id: 'l3', title: 'Bonus : Déploiement Cloud', rule: 'Accès libre (Cohorte Alpha)', locked: false }
+    ];
+
+    const students = [
+      {
+        id: 's1', name: 'Amadou Diallo', initials: 'AD', cohort: 'Promo Alpha 2026', progress: 92, lastLesson: '04. Tests E2E (Hier)',
+        history: [
+          { lesson: '01. Introduction à React 19', status: 'Terminée (100%)', date: '02 Déc. 2026', quiz: '19/20' },
+          { lesson: '02. Gestion d\'état & Context', status: 'Terminée (100%)', date: '05 Déc. 2026', quiz: '17/20' },
+          { lesson: '03. Hooks avancés', status: 'Terminée (100%)', date: '08 Déc. 2026', quiz: '18/20' },
+          { lesson: '04. Tests E2E Playwright', status: 'En cours (68% • 12:20)', date: '10 Déc. 2026', quiz: 'En attente' }
+        ]
+      },
+      {
+        id: 's2', name: 'Claire Mbarga', initials: 'CM', cohort: 'VIP Mentorat Juin', progress: 74, lastLesson: '03. Hooks avancés (Il y a 2h)',
+        history: [
+          { lesson: '01. Introduction à React 19', status: 'Terminée (100%)', date: '03 Déc. 2026', quiz: '16/20' },
+          { lesson: '02. Gestion d\'état & Context', status: 'Terminée (100%)', date: '07 Déc. 2026', quiz: '15/20' },
+          { lesson: '03. Hooks avancés', status: 'En cours (45% • 05:37)', date: '11 Déc. 2026', quiz: '-' }
+        ]
+      },
+      {
+        id: 's3', name: 'Lucas Fernandez', initials: 'LF', cohort: 'Découverte Gratuite', progress: 35, lastLesson: '01. Introduction à React 19',
+        history: [
+          { lesson: '01. Introduction à React 19', status: 'Terminée (100%)', date: '09 Déc. 2026', quiz: '14/20' },
+          { lesson: '02. Gestion d\'état & Context', status: 'Verrouillée (Cohorte)', date: '-', quiz: '-' }
+        ]
+      }
+    ];
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+        btn.classList.remove('nav-active');
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('nav-active');
+        }
+      });
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('hidden');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2800);
+    }
+
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('videoFileInput');
+
+    ['dragenter', 'dragover'].forEach(ev => {
+      dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('drag-over-zone'); });
+    });
+    ['dragleave', 'drop'].forEach(ev => {
+      dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('drag-over-zone'); });
+    });
+    dropZone.addEventListener('drop', e => {
+      const file = e.dataTransfer.files[0];
+      if (file) handleVideoFile(file);
+    });
+    fileInput.addEventListener('change', e => {
+      if (e.target.files[0]) handleVideoFile(e.target.files[0]);
+    });
+
+    function handleVideoFile(file) {
+      simulateUpload(file.name);
+      const videoEl = document.getElementById('studioVideo');
+      videoEl.src = URL.createObjectURL(file);
+      videoEl.classList.remove('hidden');
+      document.getElementById('mockVideoPlayer').classList.add('hidden');
+      document.getElementById('metaTitle').value = file.name.replace(/\.[^/.]+$/, "");
+    }
+
+    function simulateUpload(filename) {
+      document.getElementById('dropZoneContent').classList.add('hidden');
+      const box = document.getElementById('uploadProgressBox');
+      box.classList.remove('hidden');
+      document.getElementById('uploadFileName').textContent = filename;
+
+      let pct = 0;
+      const bar = document.getElementById('uploadBar');
+      const pctText = document.getElementById('uploadPercent');
+      const timer = setInterval(() => {
+        pct += 12;
+        if (pct >= 100) {
+          pct = 100;
+          clearInterval(timer);
+          document.getElementById('uploadStatus').textContent = 'Traitement terminé. Leçon prête pour l\'édition.';
+          showToast('Vidéo importée dans l\'éditeur Savoir+');
+        }
+        bar.style.width = pct + '%';
+        pctText.textContent = pct + '%';
+      }, 150);
+    }
+
+    function selectThumb(el) {
+      document.querySelectorAll('.thumb-opt').forEach(b => b.classList.remove('ring-2', 'ring-savoir-violet'));
+      el.classList.add('ring-2', 'ring-savoir-violet');
+    }
+
+    let isMockPlaying = false;
+    let mockInterval;
+    function toggleMockPlay() {
+      isMockPlaying = !isMockPlaying;
+      const btn = document.getElementById('mockPlayBtn');
+      const scrubber = document.getElementById('timelineScrubber');
+      if (isMockPlaying) {
+        btn.innerHTML = '<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+        mockInterval = setInterval(() => {
+          scrubber.value = Math.min(750, parseInt(scrubber.value) + 1);
+          scrubPreview(scrubber.value);
+        }, 1000);
+      } else {
+        btn.innerHTML = '<svg class="w-6 h-6 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+        clearInterval(mockInterval);
+      }
+    }
+
+    function scrubPreview(val) {
+      const sec = parseInt(val);
+      const min = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      document.getElementById('previewTimeDisplay').textContent = `${min}:${s} / 12:30`;
+      document.getElementById('playhead').style.left = ((sec / 750) * 100) + '%';
+    }
+
+    function addEditorMarker(type) {
+      const sec = parseInt(document.getElementById('timelineScrubber').value);
+      const time = `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+      const label = type === 'chapter' ? prompt('Titre du chapitre :', 'Nouveau concept') : 'Quiz interactif';
+      if (!label) return;
+      const cls = type === 'chapter'
+        ? 'bg-savoir-violetSoft/85 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-200 border-savoir-violet/25 dark:border-indigo-400/30'
+        : 'bg-savoir-greenSoft/85 dark:bg-emerald-500/25 text-savoir-greenDark dark:text-emerald-200 border-savoir-green/30';
+      const span = document.createElement('span');
+      span.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs border ${cls}`;
+      span.innerHTML = `<b class="font-mono">${time}</b> ${label} <button onclick="this.parentElement.remove()" class="hover:text-savoir-ink dark:hover:text-white ml-1" title="Supprimer">×</button>`;
+      document.getElementById('markersList').appendChild(span);
+      showToast(`${type === 'chapter' ? 'Chapitre' : 'Quiz'} ajouté à ${time}`);
+    }
+
+    let trimmed = false;
+    function toggleTrimMode() {
+      trimmed = !trimmed;
+      const range = document.getElementById('trimRange');
+      range.style.left = trimmed ? '12%' : '5%';
+      range.style.right = trimmed ? '15%' : '8%';
+      showToast(trimmed ? 'Coupe appliquée : 01:30 - 10:35' : 'Coupe réinitialisée');
+    }
+
+    function publishLesson() {
+      const title = document.getElementById('metaTitle').value.trim() || 'Nouvelle leçon vidéo';
+      catalogData.react.unshift({
+        id: 'v' + Date.now(),
+        title: title,
+        duration: '12:30',
+        status: 'Publiée',
+        views: 0,
+        completion: '0%',
+        thumb: 'from-savoir-green to-savoir-violet'
+      });
+      renderCatalog();
+      showToast('Leçon publiée dans le catalogue Savoir+');
+      switchTab('catalog');
+    }
+
+    function toggleTreeNode(id, el) {
+      const target = document.getElementById(id);
+      target.classList.toggle('hidden');
+      const arrow = el.querySelector('.arrow');
+      arrow.classList.toggle('rotate-90', !target.classList.contains('hidden'));
+    }
+
+    function selectFolder(folderKey, el) {
+      activeFolder = folderKey;
+      document.querySelectorAll('.folder-item').forEach(f => {
+        f.classList.remove('bg-savoir-violetSoft/85', 'dark:bg-indigo-500/25', 'text-savoir-violet', 'dark:text-indigo-200', 'font-semibold');
+      });
+      el.classList.add('bg-savoir-violetSoft/85', 'dark:bg-indigo-500/25', 'text-savoir-violet', 'dark:text-indigo-200', 'font-semibold');
+      const titles = { react: 'React & TypeScript', node: 'Architecture Node.js', figma: 'Design System Figma' };
+      document.getElementById('currentFolderTitle').textContent = titles[folderKey] || 'Dossier';
+      renderCatalog();
+    }
+
+    function createNewFolder() {
+      const name = prompt('Nom du nouveau dossier de cours :');
+      if (!name) return;
+      const key = 'f_' + Date.now();
+      catalogData[key] = [];
+      const div = document.createElement('div');
+      div.className = 'folder-item flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-white/55 dark:hover:bg-white/10 text-savoir-ink dark:text-slate-200 cursor-pointer';
+      div.innerHTML = `<span class="flex items-center gap-2">${ICONS.folderSub}<span>${name}</span></span><span class="text-xs text-savoir-muted dark:text-slate-400">0</span>`;
+      div.onclick = () => selectFolder(key, div);
+      document.getElementById('tree-dev').appendChild(div);
+      showToast(`Dossier "${name}" créé`);
+    }
+
+    let draggedIdx = null;
+    function renderCatalog() {
+      const container = document.getElementById('sortableCatalog');
+      const items = catalogData[activeFolder] || [];
+      if (items.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-sm text-savoir-muted dark:text-slate-300 border border-dashed border-white/70 dark:border-white/20 rounded-xl glass-sub">Aucune leçon dans ce dossier.</div>`;
+        return;
+      }
+      container.innerHTML = items.map((item, idx) => `
+        <div draggable="true" data-index="${idx}"
+          ondragstart="dragStart(event, ${idx})"
+          ondragover="dragOver(event)"
+          ondrop="dropItem(event, ${idx})"
+          class="flex items-center justify-between gap-4 p-3 rounded-xl glass-sub hover:border-savoir-violet hover:bg-white/70 dark:hover:bg-slate-800/70 transition cursor-grab active:cursor-grabbing">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="select-none px-1 flex items-center">${ICONS.grip}</span>
+            <div class="w-24 aspect-video rounded-lg bg-gradient-to-br ${item.thumb} shrink-0 relative flex items-center justify-center shadow-xs">
+              <span class="text-[10px] bg-black/75 text-white px-1.5 py-0.5 rounded absolute bottom-1 right-1 font-mono">${item.duration}</span>
+            </div>
+            <div class="min-w-0">
+              <p class="font-semibold text-sm text-savoir-ink dark:text-white truncate">${item.title}</p>
+              <div class="flex flex-wrap items-center gap-3 text-xs text-savoir-muted dark:text-slate-300 mt-1">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${item.status === 'Publiée' ? 'bg-savoir-greenSoft/90 dark:bg-emerald-500/20 text-savoir-greenDark dark:text-emerald-300' : 'bg-savoir-violetSoft/90 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-300'}">${item.status}</span>
+                <span>${item.views} vues</span>
+                <span>Complétion : <b class="text-savoir-ink dark:text-white">${item.completion}</b></span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="switchTab('upload')" class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center hover:scale-105 transition" title="Éditer la leçon">${ICONS.edit}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function dragStart(e, idx) {
+      draggedIdx = idx;
+      e.currentTarget.classList.add('sortable-ghost');
+    }
+    function dragOver(e) { e.preventDefault(); }
+    function dropItem(e, targetIdx) {
+      e.preventDefault();
+      if (draggedIdx === null || draggedIdx === targetIdx) return;
+      const list = catalogData[activeFolder];
+      const [moved] = list.splice(draggedIdx, 1);
+      list.splice(targetIdx, 0, moved);
+      draggedIdx = null;
+      renderCatalog();
+      showToast('Ordre des leçons mis à jour');
+    }
+
+    function renderCohorts() {
+      document.getElementById('cohortsGrid').innerHTML = cohorts.map(c => `
+        <div class="glass-panel rounded-[20px] p-5 flex flex-col justify-between">
+          <div class="flex justify-between items-start">
+            <div>
+              <h3 class="font-semibold text-base text-savoir-ink dark:text-white">${c.name}</h3>
+              <p class="text-xs text-savoir-muted dark:text-slate-300 mt-0.5">${c.access}</p>
+            </div>
+            <span class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center shrink-0">
+              ${ICONS.users}
+            </span>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/60 dark:border-white/15 flex items-center justify-between text-xs">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-savoir-ink dark:text-slate-100">
+              <span class="w-2 h-2 rounded-full ${c.active ? 'bg-savoir-green' : 'bg-slate-400'}"></span>
+              ${c.students} élèves
+            </span>
+            <button onclick="showToast('Gestion des membres de ${c.name}')" class="text-savoir-violet dark:text-indigo-300 font-semibold hover:underline">Gérer membres</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPermissions() {
+      const roles = ['admin', 'teacher', 'vip', 'student'];
+      document.getElementById('permissionsTableBody').innerHTML = permissions.map((p, idx) => `
+        <tr class="hover:bg-white/40 dark:hover:bg-white/5">
+          <td class="py-3 px-3 font-medium text-xs sm:text-sm text-savoir-ink dark:text-slate-100">${p.label}</td>
+          ${roles.map(r => `
+            <td class="py-3 px-3 text-center">
+              <input type="checkbox" ${p[r] ? 'checked' : ''} onchange="togglePerm(${idx}, '${r}')"
+                class="w-4 h-4 accent-savoir-green cursor-pointer rounded">
+            </td>
+          `).join('')}
+        </tr>
+      `).join('');
+    }
+    function togglePerm(idx, role) {
+      permissions[idx][role] = !permissions[idx][role];
+      showToast('Matrice des droits mise à jour');
+    }
+
+    function renderLocks() {
+      document.getElementById('locksList').innerHTML = pubLocks.map((l, idx) => `
+        <div class="p-3.5 rounded-xl glass-sub flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-full icon-pastel-badge flex items-center justify-center shrink-0">
+              ${l.locked ? ICONS.lock : ICONS.unlock}
+            </span>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-savoir-ink dark:text-white truncate">${l.title}</p>
+              <p class="text-xs text-savoir-muted dark:text-slate-300 mt-0.5 truncate">${l.rule}</p>
+            </div>
+          </div>
+          <button onclick="toggleLock(${idx})" title="${l.locked ? 'Déverrouiller' : 'Verrouiller'}"
+            class="relative w-12 h-6 rounded-full transition-colors duration-200 shrink-0 ${l.locked ? 'bg-savoir-violetDeep dark:bg-savoir-violet' : 'bg-savoir-green'}">
+            <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-md transform transition-transform duration-200 ${l.locked ? 'translate-x-6' : 'translate-x-0'}"></span>
+          </button>
+        </div>
+      `).join('');
+    }
+    function toggleLock(idx) {
+      pubLocks[idx].locked = !pubLocks[idx].locked;
+      renderLocks();
+      showToast(pubLocks[idx].locked ? 'Publication verrouillée' : 'Publication déverrouillée');
+    }
+
+    function openCohortModal() { document.getElementById('cohortModal').classList.replace('hidden', 'flex'); }
+    function closeCohortModal() { document.getElementById('cohortModal').classList.replace('flex', 'hidden'); }
+    function saveNewCohort() {
+      const name = document.getElementById('newCohortName').value.trim();
+      const count = parseInt(document.getElementById('newCohortCount').value) || 10;
+      if (!name) return;
+      cohorts.unshift({ id: Date.now(), name, students: count, access: 'Accès personnalisé', active: true });
+      renderCohorts();
+      closeCohortModal();
+      document.getElementById('newCohortName').value = '';
+      showToast(`Cohorte "${name}" créée`);
+    }
+
+    function renderStudents() {
+      const q = (document.getElementById('studentSearch')?.value || '').toLowerCase();
+      const filtered = students.filter(s => s.name.toLowerCase().includes(q) || s.cohort.toLowerCase().includes(q));
+      document.getElementById('studentsTableBody').innerHTML = filtered.map(s => `
+        <tr class="hover:bg-white/45 dark:hover:bg-white/5 transition">
+          <td class="py-3 px-3">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full icon-pastel-badge text-savoir-violetDark dark:text-indigo-200 text-xs font-semibold flex items-center justify-center">${s.initials}</div>
+              <span class="font-semibold text-savoir-ink dark:text-white">${s.name}</span>
+            </div>
+          </td>
+          <td class="py-3 px-4 text-xs text-savoir-muted dark:text-slate-300">${s.cohort}</td>
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-2">
+              <div class="w-24 h-2 bg-white/60 dark:bg-slate-800/70 rounded-full overflow-hidden">
+                <div class="h-full ${s.progress > 75 ? 'bg-savoir-green' : s.progress > 40 ? 'bg-savoir-violet' : 'bg-slate-400'} rounded-full" style="width:${s.progress}%"></div>
+              </div>
+              <span class="text-xs font-semibold text-savoir-ink dark:text-white tabular-nums">${s.progress}%</span>
+            </div>
+          </td>
+          <td class="py-3 px-4 text-xs text-savoir-muted dark:text-slate-300">${s.lastLesson}</td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="openStudentDrawer('${s.id}')" class="text-xs text-savoir-violet dark:text-indigo-300 font-semibold hover:underline">Voir historique</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openStudentDrawer(id) {
+      const s = students.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('drawerAvatar').textContent = s.initials;
+      document.getElementById('drawerName').textContent = s.name;
+      document.getElementById('drawerCohort').textContent = `${s.cohort} • Complétion : ${s.progress}%`;
+      document.getElementById('drawerContent').innerHTML = `
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-savoir-muted dark:text-slate-300">Journal d'activité vidéo</h4>
+        <div class="space-y-3">
+          ${s.history.map(h => `
+            <div class="p-3.5 rounded-xl glass-sub">
+              <p class="font-semibold text-sm text-savoir-ink dark:text-white">${h.lesson}</p>
+              <div class="flex justify-between text-xs mt-1.5">
+                <span class="font-medium ${h.status.includes('Terminée') ? 'text-savoir-greenDark dark:text-emerald-300' : 'text-savoir-violet dark:text-indigo-300'}">${h.status}</span>
+                <span class="text-savoir-muted dark:text-slate-400">${h.date}</span>
+              </div>
+              <p class="text-[11px] text-savoir-muted dark:text-slate-300 mt-1">Score Quiz : <b class="text-savoir-ink dark:text-white">${h.quiz}</b></p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      document.getElementById('studentDrawer').classList.remove('translate-x-full');
+    }
+
+    function closeStudentDrawer() {
+      document.getElementById('studentDrawer').classList.add('translate-x-full');
+    }
+
+    renderCatalog();
+    renderCohorts();
+    renderPermissions();
+    renderLocks();
+    renderStudents();
+  </script>
 </body>
 </html>
+```
