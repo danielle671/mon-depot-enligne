@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Savoir+ — Administration Plateforme Vidéo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Segoe UI"', '"Segoe UI Web (West European)"', '"Open Sans"', '-apple-system', 'BlinkMacSystemFont', 'Roboto', '"Helvetica Neue"', 'sans-serif'],
+            mono: ['"Cascadia Code"', 'Consolas', '"Courier New"', 'monospace']
+          },
+          colors: {
+            savoir: {
+              bg: '#F3F5F8',
+              surface: '#FFFFFF',
+              soft: '#EEF1F6',
+              border: '#E2E6EE',
+              green: '#10B981',
+              greenDark: '#059669',
+              greenDeep: '#047857',
+              greenSoft: '#ECFDF5',
+              violet: '#5B4FE9',
+              violetDark: '#3730A3',
+              violetDeep: '#1E1B4B',
+              violetSoft: '#EEF0FF',
+              ink: '#0F172A',
+              muted: '#475569'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --stage-bg:
+        radial-gradient(ellipse 65% 85% at 6% 50%, rgba(16, 185, 129, 0.24) 0%, rgba(16, 185, 129, 0.06) 45%, transparent 75%),
+        radial-gradient(ellipse 55% 65% at 92% 18%, rgba(91, 79, 233, 0.16) 0%, transparent 65%),
+        linear-gradient(135deg, #F8FAFC 0%, #EEF1F6 50%, #F3F5F8 100%);
+      --wave-violet-1: #FFFFFF;
+      --wave-violet-2: #E0E7FF;
+      --wave-violet-3: #5B4FE9;
+      --wave-violet-4: #3730A3;
+      --wave-silver-1: #FFFFFF;
+      --wave-silver-2: #E2E8F0;
+      --wave-silver-3: #CBD5E1;
+      --wave-silver-4: #EEF1F6;
+      --wave-green-1: #ECFDF5;
+      --wave-green-2: #A7F3D0;
+      --wave-green-3: #10B981;
+      --wave-green-4: #059669;
+      --wave-wash-1: #10B981;
+      --wave-wash-2: #D1FAE5;
+      --wave-wash-3: #EEF0FF;
+
+      --workspace-edge: rgba(243, 245, 248, 0.90);
+      --workspace-mid: rgba(243, 245, 248, 0.36);
+      --workspace-end: rgba(243, 245, 248, 0.22);
+
+      --glass-bg: rgba(255, 255, 255, 0.46);
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-sub-bg: rgba(255, 255, 255, 0.42);
+      --glass-sub-border: rgba(255, 255, 255, 0.65);
+      --topbar-bg: rgba(255, 255, 255, 0.45);
+      --topbar-border: rgba(255, 255, 255, 0.62);
+
+      --featured-grad: linear-gradient(135deg, rgba(209, 250, 229, 0.56) 0%, rgba(243, 245, 248, 0.44) 52%, rgba(221, 214, 254, 0.56) 100%);
+      --featured-border: rgba(255, 255, 255, 0.82);
+
+      --badge-grad: linear-gradient(135deg, rgba(209, 250, 229, 0.88) 0%, rgba(243, 245, 248, 0.88) 50%, rgba(224, 231, 255, 0.88) 100%);
+      --badge-border: #FFFFFF;
+      --circle-soft-bg: rgba(255, 255, 255, 0.65);
+      --circle-soft-border: rgba(255, 255, 255, 0.92);
+
+      --nav-active-text: #1E1B4B;
+      --nav-active-icon: #5B4FE9;
+      --drawer-bg: rgba(255, 255, 255, 0.78);
+      --drawer-border: rgba(255, 255, 255, 0.82);
+    }
+
+    html.dark {
+      --stage-bg:
+        radial-gradient(ellipse 65% 85% at 6% 50%, rgba(16, 185, 129, 0.26) 0%, rgba(5, 150, 105, 0.08) 45%, transparent 75%),
+        radial-gradient(ellipse 55% 65% at 92% 18%, rgba(91, 79, 233, 0.28) 0%, transparent 65%),
+        linear-gradient(135deg, #070B14 0%, #0F172A 50%, #111827 100%);
+      --wave-violet-1: #0F172A;
+      --wave-violet-2: #312E81;
+      --wave-violet-3: #5B4FE9;
+      --wave-violet-4: #4338CA;
+      --wave-silver-1: #0F172A;
+      --wave-silver-2: #1E293B;
+      --wave-silver-3: #334155;
+      --wave-silver-4: #1E293B;
+      --wave-green-1: #064E3B;
+      --wave-green-2: #059669;
+      --wave-green-3: #10B981;
+      --wave-green-4: #34D399;
+      --wave-wash-1: #059669;
+      --wave-wash-2: #065F46;
+      --wave-wash-3: #312E81;
+
+      --workspace-edge: rgba(15, 23, 42, 0.90);
+      --workspace-mid: rgba(15, 23, 42, 0.46);
+      --workspace-end: rgba(15, 23, 42, 0.30);
+
+      --glass-bg: rgba(15, 23, 42, 0.48);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-sub-bg: rgba(30, 41, 59, 0.46);
+      --glass-sub-border: rgba(255, 255, 255, 0.12);
+      --topbar-bg: rgba(15, 23, 42, 0.50);
+      --topbar-border: rgba(255, 255, 255, 0.12);
+
+      --featured-grad: linear-gradient(135deg, rgba(16, 185, 129, 0.24) 0%, rgba(30, 41, 59, 0.52) 52%, rgba(91, 79, 233, 0.32) 100%);
+      --featured-border: rgba(255, 255, 255, 0.18);
+
+      --badge-grad: linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(30, 41, 59, 0.85) 50%, rgba(91, 79, 233, 0.35) 100%);
+      --badge-border: rgba(255, 255, 255, 0.24);
+      --circle-soft-bg: rgba(30, 41, 59, 0.65);
+      --circle-soft-border: rgba(255, 255, 255, 0.18);
+
+      --nav-active-text: #F8FAFC;
+      --nav-active-icon: #A5B4FC;
+      --drawer-bg: rgba(15, 23, 42, 0.86);
+      --drawer-border: rgba(255, 255, 255, 0.16);
+    }
+
+    body {
+      font-family: "Segoe UI", "Segoe UI Web (West European)", "Open Sans", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background-color: #0B101B;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.75); }
+
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: var(--stage-bg);
+      pointer-events: none;
+      transition: background 0.35s ease;
+    }
+
+    .wave-layer {
+      position: absolute;
+      inset: -8%;
+      width: 116%;
+      height: 116%;
+      will-change: transform;
+    }
+
+    .wave-anim-a { animation: widgetWaveA 16s ease-in-out infinite alternate; }
+    .wave-anim-b { animation: widgetWaveB 21s ease-in-out infinite alternate; }
+    .wave-anim-c { animation: widgetWaveC 13s ease-in-out infinite alternate; }
+    .wave-anim-d { animation: widgetWaveD 19s ease-in-out infinite alternate; }
+
+    @keyframes widgetWaveA {
+      0%   { transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg); }
+      50%  { transform: translate3d(-20px, 16px, 0) scale(1.03) rotate(1.2deg); }
+      100% { transform: translate3d(16px, -18px, 0) scale(1.015) rotate(-1deg); }
+    }
+    @keyframes widgetWaveB {
+      0%   { transform: translate3d(0px, 0px, 0) scale(1.01) rotate(0deg); }
+      50%  { transform: translate3d(22px, -14px, 0) scale(1.04) rotate(-1.3deg); }
+      100% { transform: translate3d(-18px, 18px, 0) scale(1) rotate(1deg); }
+    }
+    @keyframes widgetWaveC {
+      0%   { transform: translate3d(0px, 0px, 0) scale(1); }
+      50%  { transform: translate3d(-24px, -16px, 0) scale(1.045); }
+      100% { transform: translate3d(18px, 16px, 0) scale(1.01); }
+    }
+    @keyframes widgetWaveD {
+      0%   { transform: translate3d(0px, 0px, 0) scale(1); }
+      100% { transform: translate3d(18px, -18px, 0) scale(1.04); }
+    }
+
+    .app-shell {
+      border: 9px solid rgba(5, 150, 105, 0.78);
+      box-shadow:
+        0 0 0 1px rgba(16, 185, 129, 0.35),
+        0 0 48px rgba(16, 185, 129, 0.22),
+        0 24px 60px -15px rgba(4, 120, 87, 0.32);
+    }
+
+    .sidebar-glass {
+      background: linear-gradient(170deg, rgba(4, 120, 87, 0.88) 0%, rgba(5, 150, 105, 0.80) 55%, rgba(16, 185, 129, 0.74) 100%);
+      backdrop-filter: blur(14px);
+    }
+
+    .workspace-glass {
+      background: linear-gradient(90deg, var(--workspace-edge) 0%, var(--workspace-mid) 54px, var(--workspace-end) 100%);
+      backdrop-filter: blur(5px);
+      transition: background 0.3s ease;
+    }
+
+    .workspace-scoop-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 24px;
+      height: 24px;
+      background: radial-gradient(circle at 100% 100%, transparent 24px, rgba(4, 120, 87, 0.84) 24.5px);
+      pointer-events: none;
+      z-index: 20;
+    }
+    .workspace-scoop-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 24px;
+      height: 24px;
+      background: radial-gradient(circle at 100% 0%, transparent 24px, rgba(16, 185, 129, 0.76) 24.5px);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .topbar-glass {
+      background: var(--topbar-bg);
+      border-bottom: 1px solid var(--topbar-border);
+      backdrop-filter: blur(12px);
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(11px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.10);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    .glass-sub {
+      background: var(--glass-sub-bg);
+      border: 1px solid var(--glass-sub-border);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    .kpi-card-featured {
+      background: var(--featured-grad);
+      backdrop-filter: blur(11px);
+      border: 1px solid var(--featured-border);
+      box-shadow: 0 12px 30px -8px rgba(91, 79, 233, 0.20);
+    }
+    .drawer-glass {
+      background: var(--drawer-bg);
+      border-left: 1px solid var(--drawer-border);
+      backdrop-filter: blur(18px);
+    }
+
+    .drag-over-zone {
+      border-color: #10B981 !important;
+      background-color: rgba(16, 185, 129, 0.14) !important;
+    }
+    .sortable-ghost {
+      opacity: 0.45;
+      border: 2px dashed #5B4FE9 !important;
+    }
+
+    .nav-btn {
+      position: relative;
+      margin-left: 18px;
+      padding: 11px 20px;
+      border-radius: 9999px 0 0 9999px;
+      color: rgba(255, 255, 255, 0.94);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .nav-btn .nav-icon-wrap {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #D1FAE5;
+      transition: all 0.18s ease;
+    }
+    .nav-btn:hover:not(.nav-active) {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+    }
+    .nav-active {
+      background-color: var(--workspace-edge);
+      color: var(--nav-active-text) !important;
+      font-weight: 600;
+    }
+    .nav-active .nav-icon-wrap {
+      background: var(--badge-grad) !important;
+      border: 1px solid var(--badge-border) !important;
+      box-shadow: 0 4px 10px -2px rgba(91, 79, 233, 0.22);
+      color: var(--nav-active-icon) !important;
+    }
+    .nav-active::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: -22px;
+      width: 22px;
+      height: 22px;
+      background: radial-gradient(circle at 0 0, transparent 22px, var(--workspace-edge) 22.5px);
+      pointer-events: none;
+    }
+    .nav-active::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: -22px;
+      width: 22px;
+      height: 22px;
+      background: radial-gradient(circle at 0 100%, transparent 22px, var(--workspace-edge) 22.5px);
+      pointer-events: none;
+    }
+
+    .icon-pastel-badge {
+      background: var(--badge-grad);
+      border: 1.5px solid var(--badge-border);
+      box-shadow: 0 6px 16px -4px rgba(91, 79, 233, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .icon-circle-soft {
+      background: var(--circle-soft-bg);
+      border: 1px solid var(--circle-soft-border);
+      box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.10);
+      backdrop-filter: blur(6px);
+    }
+  </style>
+</head>
+<body class="text-savoir-ink dark:text-slate-100 font-sans selection:bg-savoir-violet selection:text-white p-2 sm:p-4 min-h-screen transition-colors duration-300">
+
+  <!-- FOND ANIMÉ -->
+  <div id="dynamicBgStage" class="bg-stage" aria-hidden="true">
+    <div class="parallax-wrap absolute inset-0" data-depth="16">
+      <svg class="wave-layer wave-anim-a" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="bgRibbonViolet" x1="0.15" y1="0" x2="1" y2="0.85">
+            <stop offset="0%" stop-color="var(--wave-violet-1)" stop-opacity="0"/>
+            <stop offset="42%" stop-color="var(--wave-violet-2)" stop-opacity="0.72"/>
+            <stop offset="78%" stop-color="var(--wave-violet-3)" stop-opacity="0.62"/>
+            <stop offset="100%" stop-color="var(--wave-violet-4)" stop-opacity="0.72"/>
+          </linearGradient>
+        </defs>
+        <path d="M520,115 C750,110 960,8 1165,65 C1325,110 1385,260 1295,415 C1235,515 1320,680 1440,820 L1440,0 L520,0 Z" fill="url(#bgRibbonViolet)"/>
+      </svg>
+    </div>
+    <div class="parallax-wrap absolute inset-0" data-depth="26">
+      <svg class="wave-layer wave-anim-b" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="bgSilverFold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="var(--wave-silver-1)" stop-opacity="0.85"/>
+            <stop offset="48%" stop-color="var(--wave-silver-2)" stop-opacity="0.80"/>
+            <stop offset="80%" stop-color="var(--wave-silver-3)" stop-opacity="0.70"/>
+            <stop offset="100%" stop-color="var(--wave-silver-4)" stop-opacity="0.80"/>
+          </linearGradient>
+        </defs>
+        <path d="M110,-40 C340,180 780,240 1060,420 C1260,550 1350,740 1440,880 L1440,900 L940,900 C720,720 410,560 210,310 C100,170 30,40 110,-40 Z" fill="url(#bgSilverFold)"/>
+      </svg>
+    </div>
+    <div class="parallax-wrap absolute inset-0" data-depth="40">
+      <svg class="wave-layer wave-anim-c" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="bgGreenWave" x1="0" y1="0" x2="0.95" y2="1">
+            <stop offset="0%" stop-color="var(--wave-green-1)" stop-opacity="0.18"/>
+            <stop offset="28%" stop-color="var(--wave-green-2)" stop-opacity="0.65"/>
+            <stop offset="68%" stop-color="var(--wave-green-3)" stop-opacity="0.68"/>
+            <stop offset="100%" stop-color="var(--wave-green-4)" stop-opacity="0.78"/>
+          </linearGradient>
+        </defs>
+        <path d="M180,140 C310,380 470,620 820,760 C1080,865 1300,885 1440,900 L1440,805 C1180,765 920,655 720,460 C540,285 380,150 200,65 Z" fill="url(#bgGreenWave)"/>
+      </svg>
+    </div>
+    <div class="parallax-wrap absolute inset-0" data-depth="20">
+      <svg class="wave-layer wave-anim-d" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="bgFusionWash" x1="0" y1="0.1" x2="1" y2="0.9">
+            <stop offset="0%" stop-color="var(--wave-wash-1)" stop-opacity="0.28"/>
+            <stop offset="45%" stop-color="var(--wave-wash-2)" stop-opacity="0.38"/>
+            <stop offset="78%" stop-color="var(--wave-wash-3)" stop-opacity="0.42"/>
+            <stop offset="100%" stop-color="var(--wave-violet-1)" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M-80,120 C180,260 360,540 720,900 L-80,900 Z" fill="url(#bgFusionWash)"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- CADRE GLOBAL -->
+  <div class="max-w-[1680px] mx-auto rounded-[30px] app-shell flex min-h-[calc(100vh-2rem)] overflow-hidden relative z-10">
+
+    <!-- ========================================================= -->
+    <!-- SIDEBAR VERTE TRANSLUCIDE                                 -->
+    <!-- ========================================================= -->
+    <aside id="sidebar" class="w-64 shrink-0 sidebar-glass flex flex-col justify-between py-5 select-none transition-all duration-200">
+      <div>
+        <div class="px-6 pt-2 pb-8 flex items-center gap-3">
+          <input type="file" id="logoUploadInput" accept="image/*,.svg" class="hidden" onchange="previewCustomLogo(event)">
+          <button type="button" onclick="document.getElementById('logoUploadInput').click()"
+            title="Emplacement réservé au futur logo Savoir+ (Cliquez pour tester une image)"
+            class="group w-10 h-10 rounded-xl border-2 border-dashed border-white/55 bg-white/10 hover:bg-white/20 hover:border-white flex items-center justify-center shrink-0 transition overflow-hidden">
+            <img id="sideLogoPreview" class="hidden w-full h-full object-contain p-1" alt="Logo Savoir+" />
+            <div id="sideLogoPlaceholder" class="flex flex-col items-center justify-center leading-none">
+              <span class="text-[8px] font-bold text-white tracking-wider">LOGO</span>
+              <span class="text-[7px] text-emerald-100">à définir</span>
+            </div>
+          </button>
+          <div class="cursor-pointer" onclick="switchTab('upload')">
+            <span class="font-bold text-xl tracking-tight text-white">Savoir<span class="text-emerald-200">+</span></span>
+          </div>
+        </div>
+
+        <nav class="space-y-1.5">
+          <button data-tab="upload" onclick="switchTab('upload')" class="nav-btn nav-active w-[calc(100%-18px)] flex items-center gap-3 text-[13.5px]">
+            <span class="nav-icon-wrap w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            </span>
+            <span class="truncate">Téléversement & Éditeur</span>
+          </button>
+
+          <button data-tab="catalog" onclick="switchTab('catalog')" class="nav-btn w-[calc(100%-18px)] flex items-center gap-3 text-[13.5px] font-medium">
+            <span class="nav-icon-wrap w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+            </span>
+            <span class="truncate">Taxonomie & Catalogue</span>
+          </button>
+
+          <button data-tab="access" onclick="switchTab('access')" class="nav-btn w-[calc(100%-18px)] flex items-center gap-3 text-[13.5px] font-medium">
+            <span class="nav-icon-wrap w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </span>
+            <span class="truncate">Accès, Cohortes & Droits</span>
+          </button>
+
+          <button data-tab="analytics" onclick="switchTab('analytics')" class="nav-btn w-[calc(100%-18px)] flex items-center gap-3 text-[13.5px] font-medium">
+            <span class="nav-icon-wrap w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </span>
+            <span class="truncate">Statistiques & Suivi</span>
+          </button>
+        </nav>
+
+        <div class="my-5 mx-7 border-t border-white/20"></div>
+
+        <div class="space-y-1.5">
+          <button onclick="showToast('Centre d\'assistance administrateur ouvert')" class="nav-btn w-[calc(100%-18px)] flex items-center gap-3 text-[13.5px] font-medium">
+            <span class="nav-icon-wrap w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            </span>
+            <span>Support</span>
+          </button>
+          <button onclick="showToast('Session administrateur verrouillée')" class="nav-btn w-[calc(100%-18px)] flex items-center gap-3 text-[13.5px] font-medium">
+            <span class="nav-icon-wrap w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            </span>
+            <span>Déconnexion</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CARTE INFÉRIEURE (Pile de livres + jauge technique) -->
+      <div class="mx-4 mt-14 mb-1 relative">
+        <div class="relative z-10 -mt-12 px-3 flex items-end gap-2 pointer-events-none">
+          <svg class="w-24 h-24 drop-shadow-sm shrink-0" viewBox="0 0 110 105" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M55 8L18 23L55 37L92 23L55 8Z" fill="#1E1B4B"/>
+            <path d="M32 30V41C32 46 42.3 50 55 50C67.7 50 78 46 78 41V30L55 39L32 30Z" fill="#1E1B4B"/>
+            <path d="M84 26V44" stroke="#EEF0FF" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="84" cy="46" r="3" fill="#EEF0FF"/>
+            <rect x="24" y="54" width="60" height="13" rx="3.5" fill="#1E1B4B"/>
+            <path d="M29 58.5H77" stroke="#5B4FE9" stroke-width="2" stroke-linecap="round"/>
+            <rect x="19" y="69" width="64" height="14" rx="3.5" fill="#1E1B4B"/>
+            <path d="M25 74H75" stroke="#EEF0FF" stroke-width="2" stroke-linecap="round"/>
+            <rect x="23" y="85" width="62" height="14" rx="3.5" fill="#1E1B4B"/>
+            <path d="M29 90H78" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div class="w-12 h-12 rounded-full bg-savoir-violetSoft border-[2.5px] border-white mb-6 shadow-xs shrink-0"></div>
+        </div>
+
+        <div class="-mt-10 pt-12 pb-4 px-5 rounded-[22px] bg-white/12 text-white relative overflow-hidden">
+          <svg class="absolute right-0 bottom-0 w-24 h-24 text-white/5 pointer-events-none" viewBox="0 0 100 100" fill="currentColor">
+            <rect x="65" y="15" width="35" height="85" rx="4"/>
+            <rect x="38" y="42" width="30" height="58" rx="4"/>
+            <rect x="12" y="68" width="28" height="32" rx="4"/>
+          </svg>
+          <div class="relative z-10 text-left">
+            <div class="flex items-center justify-between text-xs font-semibold text-white">
+              <span>Stockage Vidéo</span>
+              <span class="font-mono text-emerald-100">64.2 / 100 Go</span>
+            </div>
+            <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden mt-2.5">
+              <div class="h-full bg-savoir-violetSoft w-[64%] rounded-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- CONTENEUR PRINCIPAL TRANSLUCIDE                           -->
+    <!-- ========================================================= -->
+    <div class="flex-1 workspace-glass flex flex-col min-w-0 overflow-hidden relative">
+      <div class="workspace-scoop-top"></div>
+      <div class="workspace-scoop-bottom"></div>
+
+      <!-- TOPBAR INTERNE -->
+      <header class="h-16 topbar-glass px-5 flex items-center justify-between gap-4 shrink-0 relative z-10">
+        <div class="flex items-center gap-3 flex-1">
+          <button onclick="toggleSidebar()" class="w-9 h-9 rounded-full icon-circle-soft flex items-center justify-center text-savoir-muted dark:text-slate-300 hover:text-savoir-violet dark:hover:text-indigo-300 transition" title="Afficher/Masquer le menu">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+
+          <div class="relative w-full max-w-md hidden sm:block">
+            <span class="absolute inset-y-0 left-3.5 flex items-center text-savoir-muted dark:text-slate-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </span>
+            <input id="globalSearch" oninput="handleGlobalSearch(this.value)" type="text" placeholder="Rechercher une classe, matière, chapitre ou leçon..." 
+              class="w-full pl-10 pr-4 py-1.5 text-sm rounded-full glass-sub text-savoir-ink dark:text-slate-100 focus:bg-white/85 dark:focus:bg-slate-900/80 focus:outline-none focus:border-savoir-violet transition placeholder:text-savoir-muted/80 dark:placeholder:text-slate-400">
+          </div>
+        </div>
+
+        <!-- Actions rapides + Sélecteur Mode Jour / Sombre -->
+        <div class="flex items-center gap-3">
+          <div class="inline-flex items-center p-1 rounded-full icon-circle-soft" role="group" aria-label="Sélecteur de thème">
+            <button id="btnLightMode" type="button" onclick="setTheme('light')"
+              class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              <span>Jour</span>
+            </button>
+            <button id="btnDarkMode" type="button" onclick="setTheme('dark')"
+              class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+              <span>Sombre</span>
+            </button>
+          </div>
+
+          <button onclick="startNewLesson()" class="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-full bg-savoir-green text-white hover:bg-savoir-greenDark shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span class="hidden md:inline">Nouvelle leçon</span>
+          </button>
+
+          <button class="w-9 h-9 rounded-full icon-pastel-badge text-savoir-violetDark dark:text-indigo-200 font-semibold text-xs flex items-center justify-center transition" title="Compte Administrateur">
+            AD
+          </button>
+        </div>
+      </header>
+
+      <!-- ZONE DE CONTENU SCROLLABLE -->
+      <main class="flex-1 p-6 overflow-y-auto relative z-10">
+
+        <!-- ========================================================= -->
+        <!-- SECTION 1 : TÉLÉVERSEMENT & ÉDITEUR INTÉGRÉ               -->
+        <!-- ========================================================= -->
+        <section id="tab-upload" class="tab-panel space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <h1 id="editorHeading" class="text-2xl font-semibold tracking-tight text-savoir-ink dark:text-white">Téléversement & Éditeur de leçon</h1>
+                <span id="editingBadge" class="hidden px-2.5 py-0.5 text-xs font-semibold rounded-full bg-savoir-violetSoft/90 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-200">Mode modification</span>
+              </div>
+              <p class="text-sm text-savoir-muted dark:text-slate-300 mt-0.5">Importez une vidéo, classez-la dans la taxonomie (Classe, Matière, Chapitre) et publiez en brouillon ou en ligne.</p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button id="cancelEditBtn" onclick="resetEditorForm()" class="hidden px-4 py-2 text-sm font-medium rounded-xl glass-sub text-savoir-ink dark:text-slate-100 hover:bg-white/75 dark:hover:bg-slate-800/75 transition">Annuler l'édition</button>
+              <button onclick="saveLesson('Brouillon')" class="px-4 py-2 text-sm font-semibold rounded-xl glass-sub text-savoir-violet dark:text-indigo-300 hover:bg-white/75 dark:hover:bg-slate-800/75 transition">Enregistrer en brouillon</button>
+              <button onclick="saveLesson('Publiée')" class="px-5 py-2 text-sm font-semibold rounded-xl bg-savoir-green text-white hover:bg-savoir-greenDark shadow-sm transition">Publier la leçon</button>
+            </div>
+          </div>
+
+          <!-- Zone Glisser-Déposer -->
+          <div id="dropZone" class="border-2 border-dashed border-savoir-violet/45 dark:border-indigo-400/45 rounded-2xl p-8 text-center glass-panel transition cursor-pointer">
+            <input type="file" id="videoFileInput" accept="video/*" class="hidden" />
+            <div id="dropZoneContent" class="flex flex-col items-center">
+              <div class="w-16 h-16 rounded-full icon-pastel-badge flex items-center justify-center mb-4">
+                <svg class="w-7 h-7 text-savoir-violet dark:text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              </div>
+              <p class="text-base font-semibold text-savoir-ink dark:text-white">Glissez et déposez vos fichiers vidéo ici</p>
+              <p class="text-xs text-savoir-muted dark:text-slate-300 mt-1 mb-5">MP4, WebM ou MOV jusqu'à 4 Go. Transcodage adaptatif automatique.</p>
+              <div class="flex flex-wrap justify-center gap-3">
+                <button type="button" onclick="document.getElementById('videoFileInput').click()" class="px-4 py-2 bg-savoir-violet text-white text-sm font-semibold rounded-xl hover:bg-savoir-violetDark transition shadow-sm">Sélectionner un fichier</button>
+                <button type="button" onclick="simulateUpload('Cours_Fonctions_Limites.mp4')" class="px-4 py-2 glass-sub text-savoir-ink dark:text-slate-100 text-sm font-medium rounded-xl hover:border-savoir-green transition">Simuler un import</button>
+              </div>
+            </div>
+
+            <!-- Barre de progression d'import -->
+            <div id="uploadProgressBox" class="hidden max-w-lg mx-auto mt-2">
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span id="uploadFileName" class="text-savoir-ink dark:text-slate-100">Chargement...</span>
+                <span id="uploadPercent" class="text-savoir-greenDark dark:text-emerald-300">0%</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/60 dark:bg-slate-800/70 rounded-full overflow-hidden">
+                <div id="uploadBar" class="h-full bg-gradient-to-r from-savoir-violet to-savoir-green transition-all duration-150 w-0"></div>
+              </div>
+              <p id="uploadStatus" class="text-xs text-savoir-muted dark:text-slate-300 mt-2">Vérification HD & génération de la timeline...</p>
+            </div>
+          </div>
+
+          <!-- Grille : Formulaire de métadonnées + Éditeur Intégré -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Formulaire de Métadonnées avec Taxonomie en cascade (5 cols) -->
+            <div class="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-white/60 dark:border-white/15 pb-3">
+                <h2 class="font-semibold text-base text-savoir-ink dark:text-white">Détails & Classification</h2>
+                <span class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-violet dark:text-indigo-300">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </span>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-1">Titre de la leçon (obligatoire)</label>
+                <input id="metaTitle" type="text" placeholder="Ex : 04. Dérivées et tangentes" value="04. Dérivées et études de variations" class="w-full px-3 py-2 text-sm rounded-lg glass-sub text-savoir-ink dark:text-slate-100 focus:bg-white/80 dark:focus:bg-slate-900/80 focus:outline-none focus:border-savoir-violet">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-1">Description pédagogique</label>
+                <textarea id="metaDesc" rows="2" class="w-full px-3 py-2 text-sm rounded-lg glass-sub text-savoir-ink dark:text-slate-100 focus:bg-white/80 dark:focus:bg-slate-900/80 focus:outline-none focus:border-savoir-violet">Calcul des fonctions dérivées, tableau de signe et application aux variations d'une fonction.</textarea>
+              </div>
+
+              <!-- Sélecteurs en cascade : Classe -> Matière -> Chapitre -->
+              <div class="p-3 rounded-xl glass-sub space-y-2.5">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-savoir-violet dark:text-indigo-300">Emplacement dans la taxonomie</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-savoir-muted dark:text-slate-300 mb-1">Classe</label>
+                    <select id="metaClasse" onchange="onEditorClassChange()" class="w-full px-2.5 py-1.5 text-xs rounded-lg glass-sub text-savoir-ink dark:text-slate-100 focus:outline-none focus:border-savoir-violet"></select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-savoir-muted dark:text-slate-300 mb-1">Matière</label>
+                    <select id="metaMatiere" onchange="onEditorSubjectChange()" class="w-full px-2.5 py-1.5 text-xs rounded-lg glass-sub text-savoir-ink dark:text-slate-100 focus:outline-none focus:border-savoir-violet"></select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-savoir-muted dark:text-slate-300 mb-1">Chapitre</label>
+                  <select id="metaChapitre" class="w-full px-2.5 py-1.5 text-xs rounded-lg glass-sub text-savoir-ink dark:text-slate-100 focus:outline-none focus:border-savoir-violet"></select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-1">Statut par défaut</label>
+                  <select id="metaStatus" class="w-full px-3 py-2 text-sm rounded-lg glass-sub text-savoir-ink dark:text-slate-100 focus:outline-none focus:border-savoir-violet">
+                    <option value="Publiée" class="bg-white dark:bg-slate-900">Publiée</option>
+                    <option value="Brouillon" class="bg-white dark:bg-slate-900">Brouillon</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-1">Durée estimée</label>
+                  <input id="metaDuration" type="text" value="12:30" class="w-full px-3 py-2 text-sm font-mono rounded-lg glass-sub text-savoir-ink dark:text-slate-100 focus:outline-none focus:border-savoir-violet">
+                </div>
+              </div>
+
+              <!-- Sélection de miniature -->
+              <div>
+                <label class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-2">Miniature de la leçon</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" data-thumb="from-savoir-violet to-indigo-800" onclick="selectThumb(this)" class="thumb-opt ring-2 ring-savoir-violet rounded-xl overflow-hidden aspect-video bg-gradient-to-br from-savoir-violet to-indigo-800 flex items-center justify-center text-[11px] text-white font-semibold p-1">Frame 00:42</button>
+                  <button type="button" data-thumb="from-savoir-green to-teal-700" onclick="selectThumb(this)" class="thumb-opt rounded-xl overflow-hidden aspect-video bg-gradient-to-br from-savoir-green to-teal-700 flex items-center justify-center text-[11px] text-white font-semibold p-1">Frame 04:15</button>
+                  <button type="button" onclick="showToast('Sélecteur d\'image personnalisé ouvert')" class="rounded-xl border border-dashed border-savoir-muted/50 dark:border-slate-500 glass-sub aspect-video flex flex-col items-center justify-center text-[11px] text-savoir-muted dark:text-slate-300 hover:border-savoir-green hover:text-savoir-greenDark dark:hover:text-emerald-300 transition">
+                    <span>+ Importer</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Supports joints -->
+              <div>
+                <label class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-1">Ressources téléchargeables (PDF, Code)</label>
+                <div class="flex items-center justify-between px-3 py-2.5 rounded-xl glass-sub text-xs">
+                  <span class="flex items-center gap-2.5 font-medium text-savoir-ink dark:text-slate-100">
+                    <span class="w-7 h-7 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-violet dark:text-indigo-300 shrink-0">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    </span>
+                    <span>Fiche_Cours_Support.pdf <span class="text-savoir-muted dark:text-slate-400">(1.4 Mo)</span></span>
+                  </span>
+                  <button onclick="this.parentElement.remove()" class="text-savoir-violet dark:text-indigo-300 font-medium hover:underline">Retirer</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Éditeur Vidéo Intégré (7 cols) -->
+            <div class="lg:col-span-7 glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/60 dark:border-white/15 pb-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-violet dark:text-indigo-300">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  </span>
+                  <h2 class="font-semibold text-base text-savoir-ink dark:text-white">Éditeur vidéo intégré</h2>
+                  <span class="px-2 py-0.5 text-[10px] rounded-full bg-savoir-violetSoft/80 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-300 font-semibold tracking-wide">TIMELINE</span>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="addEditorMarker('chapter')" class="px-3 py-1.5 text-xs rounded-full bg-savoir-violetSoft/90 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-300 hover:bg-savoir-violet hover:text-white transition font-semibold">+ Repère</button>
+                  <button onclick="addEditorMarker('quiz')" class="px-3 py-1.5 text-xs rounded-full bg-savoir-greenSoft/90 dark:bg-emerald-500/25 text-savoir-greenDark dark:text-emerald-300 hover:bg-savoir-green hover:text-white transition font-semibold">+ Point Quiz</button>
+                  <button onclick="toggleTrimMode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full glass-sub text-savoir-ink dark:text-slate-100 hover:bg-white/75 dark:hover:bg-slate-800/75 transition font-medium">
+                    <svg class="w-3.5 h-3.5 text-savoir-muted dark:text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"/></svg>
+                    <span>Rogner</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Lecteur vidéo Preview -->
+              <div class="relative aspect-video bg-[#1A1642]/92 rounded-xl overflow-hidden flex items-center justify-center shadow-inner">
+                <video id="studioVideo" class="w-full h-full object-contain hidden" controls></video>
+                <div id="mockVideoPlayer" class="w-full h-full bg-gradient-to-tr from-[#1A1642]/95 via-[#2B246D]/90 to-[#0D5B47]/90 flex flex-col items-center justify-center relative">
+                  <div class="text-center px-6">
+                    <span class="px-2.5 py-1 rounded-full bg-white/15 text-white text-xs font-mono mb-3 inline-block">PRÉVISUALISATION SAVOIR+ 1080p</span>
+                    <h3 id="previewOverlayTitle" class="text-white text-xl font-semibold">04. Dérivées et études de variations</h3>
+                    <p id="previewTimeDisplay" class="text-emerald-300 font-mono text-sm mt-2">02:14 / 12:30</p>
+                  </div>
+                  <button onclick="toggleMockPlay()" id="mockPlayBtn" class="mt-4 w-12 h-12 rounded-full bg-savoir-green text-white flex items-center justify-center hover:scale-105 hover:bg-savoir-greenDark transition shadow-lg">
+                    <svg class="w-6 h-6 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Timeline multipiste -->
+              <div class="glass-sub rounded-xl p-3.5 space-y-3">
+                <div class="flex justify-between items-center text-[11px] font-mono text-savoir-muted dark:text-slate-300">
+                  <span>00:00</span>
+                  <span>03:00</span>
+                  <span>06:00</span>
+                  <span>09:00</span>
+                  <span>12:30</span>
+                </div>
+
+                <div class="relative h-10 bg-white/60 dark:bg-slate-900/60 rounded-lg overflow-hidden flex items-center border border-white/80 dark:border-white/15">
+                  <div id="trimRange" class="absolute inset-y-0 left-[5%] right-[8%] bg-savoir-violet/20 dark:bg-indigo-500/25 border-x-4 border-savoir-violet flex items-center justify-around px-2">
+                    <span class="text-[10px] text-savoir-violetDark dark:text-indigo-200 font-mono font-semibold truncate">Piste Vidéo + Audio (Rogner : 00:35 - 11:30)</span>
+                  </div>
+                  <input id="timelineScrubber" type="range" min="0" max="750" value="134" oninput="scrubPreview(this.value)" class="relative z-10 w-full opacity-0 cursor-pointer h-full">
+                  <div id="playhead" class="absolute top-0 bottom-0 w-0.5 bg-savoir-green pointer-events-none" style="left: 18%;">
+                    <div class="w-3 h-3 bg-savoir-green rounded-full -ml-[5px] -mt-1 shadow"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <p class="text-[11px] font-semibold text-savoir-muted dark:text-slate-300 mb-1.5">Repères & Interactions générés :</p>
+                  <div id="markersList" class="flex flex-wrap gap-2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- SECTION 2 : TAXONOMIE (CLASSES, MATIÈRES, CHAPITRES) & LEÇONS -->
+        <!-- ========================================================= -->
+        <section id="tab-catalog" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-semibold tracking-tight text-savoir-ink dark:text-white">Taxonomie & Catalogue des leçons</h1>
+              <p class="text-sm text-savoir-muted dark:text-slate-300 mt-0.5">Gérez vos Classes, Matières et Chapitres, puis ajoutez, modifiez, publiez (brouillon ou publiée) ou supprimez vos leçons.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openTaxoModal('add', 'class')" class="px-4 py-2 text-sm font-medium rounded-xl glass-sub text-savoir-ink dark:text-slate-100 hover:bg-white/75 dark:hover:bg-slate-800/75 transition">+ Nouvelle classe</button>
+              <button onclick="startNewLessonFromCatalog()" class="px-4 py-2 text-sm font-semibold rounded-xl bg-savoir-green text-white hover:bg-savoir-greenDark shadow-sm transition">+ Ajouter une leçon</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Explorateur hiérarchique 3 niveaux : Classes > Matières > Chapitres (4 cols) -->
+            <div class="lg:col-span-4 glass-panel rounded-2xl p-4 space-y-4">
+              <div class="flex items-center justify-between border-b border-white/60 dark:border-white/15 pb-2.5">
+                <h2 class="font-semibold text-xs uppercase tracking-wider text-savoir-muted dark:text-slate-300">Taxonomie (Classes / Matières / Chapitres)</h2>
+                <button onclick="openTaxoModal('add', 'class')" class="text-xs font-semibold text-savoir-violet dark:text-indigo-300 hover:underline">+ Classe</button>
+              </div>
+
+              <div id="taxonomyTree" class="space-y-1.5 text-sm select-none">
+                <!-- Généré dynamiquement par JS -->
+              </div>
+
+              <!-- Playlists / Parcours -->
+              <div class="pt-4 border-t border-white/60 dark:border-white/15">
+                <div class="flex items-center justify-between mb-2.5">
+                  <h3 class="font-semibold text-xs uppercase tracking-wider text-savoir-muted dark:text-slate-300">Playlists & Chaînes actives</h3>
+                  <button onclick="showToast('Nouvelle playlist créée')" class="text-xs font-semibold text-savoir-violet dark:text-indigo-300 hover:underline">+ Créer</button>
+                </div>
+                <div class="space-y-2">
+                  <div class="p-3 rounded-xl glass-sub flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-greenDark dark:text-emerald-300 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                      </span>
+                      <div>
+                        <p class="text-xs font-semibold text-savoir-ink dark:text-slate-100">Révisions Baccalauréat</p>
+                        <p class="text-[11px] text-savoir-muted dark:text-slate-300">12 leçons • 3h 45m</p>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-savoir-greenSoft/90 dark:bg-emerald-500/20 text-savoir-greenDark dark:text-emerald-300">Public</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Catalogue des leçons avec CRUD + Statut + Drag & Drop (8 cols) -->
+            <div class="lg:col-span-8 glass-panel rounded-2xl p-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/60 dark:border-white/15">
+                <div>
+                  <p id="catalogBreadcrumb" class="text-xs font-semibold text-savoir-violet dark:text-indigo-300 mb-0.5">Terminale S &gt; Mathématiques</p>
+                  <h2 id="currentFolderTitle" class="font-semibold text-lg text-savoir-ink dark:text-white">Chapitre 1 : Fonctions & Limites</h2>
+                  <p id="catalogHint" class="text-xs text-savoir-muted dark:text-slate-300 mt-0.5">Glissez les leçons par la poignée à gauche pour réorganiser l'ordre dans ce chapitre.</p>
+                </div>
+
+                <!-- Filtre de statut (Toutes / Publiées / Brouillons) -->
+                <div class="inline-flex items-center p-1 rounded-full glass-sub text-xs font-semibold">
+                  <button onclick="setStatusFilter('all')" id="filter-all" class="px-3 py-1 rounded-full bg-savoir-violet text-white transition">Toutes</button>
+                  <button onclick="setStatusFilter('Publiée')" id="filter-pub" class="px-3 py-1 rounded-full text-savoir-muted dark:text-slate-300 transition">Publiées</button>
+                  <button onclick="setStatusFilter('Brouillon')" id="filter-draft" class="px-3 py-1 rounded-full text-savoir-muted dark:text-slate-300 transition">Brouillons</button>
+                </div>
+              </div>
+
+              <div id="sortableCatalog" class="mt-4 space-y-2.5">
+                <!-- Généré dynamiquement par JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- SECTION 3 : CONTRÔLE DES ACCÈS, COHORTES & DROITS         -->
+        <!-- ========================================================= -->
+        <section id="tab-access" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-semibold tracking-tight text-savoir-ink dark:text-white">Contrôle des accès, Cohortes & Verrouillage</h1>
+              <p class="text-sm text-savoir-muted dark:text-slate-300 mt-0.5">Créez des groupes d'élèves, configurez la matrice des permissions et verrouillez vos publications.</p>
+            </div>
+            <button onclick="openCohortModal()" class="px-4 py-2 text-sm font-semibold rounded-xl bg-savoir-violet text-white hover:bg-savoir-violetDark shadow-sm transition">+ Créer une cohorte</button>
+          </div>
+
+          <div id="cohortsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 glass-panel rounded-2xl p-5 overflow-x-auto">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-semibold text-base text-savoir-ink dark:text-white">Matrice de droits (RBAC)</h2>
+                <span class="text-xs text-savoir-muted dark:text-slate-300">Cliquez pour activer / révoquer</span>
+              </div>
+              <table class="w-full text-sm text-left">
+                <thead>
+                  <tr class="border-b border-white/60 dark:border-white/15 text-xs text-savoir-muted dark:text-slate-300 uppercase bg-white/45 dark:bg-slate-800/50">
+                    <th class="py-2.5 px-3 rounded-l-lg">Permission</th>
+                    <th class="py-2.5 px-3 text-center">Admin</th>
+                    <th class="py-2.5 px-3 text-center">Formateur</th>
+                    <th class="py-2.5 px-3 text-center">Cohorte VIP</th>
+                    <th class="py-2.5 px-3 text-center rounded-r-lg">Élève</th>
+                  </tr>
+                </thead>
+                <tbody id="permissionsTableBody" class="divide-y divide-white/50 dark:divide-white/10"></tbody>
+              </table>
+            </div>
+
+            <div class="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-white/60 dark:border-white/15 pb-3">
+                <h2 class="font-semibold text-base text-savoir-ink dark:text-white">Verrouillage des publications</h2>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-savoir-violetSoft/90 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-300 font-semibold">Drip & Prérequis</span>
+              </div>
+              <div id="locksList" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- SECTION 4 : STATISTIQUES & SUIVI PAR ÉLÈVE                -->
+        <!-- ========================================================= -->
+        <section id="tab-analytics" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-semibold tracking-tight text-savoir-ink dark:text-white">Statistiques & Suivi pédagogique</h1>
+              <p class="text-sm text-savoir-muted dark:text-slate-300 mt-0.5">Analysez la rétention vidéo, les taux de complétion et l'historique détaillé par élève.</p>
+            </div>
+            <select class="px-3 py-2 text-sm rounded-xl glass-sub text-savoir-ink dark:text-slate-100 focus:outline-none focus:border-savoir-violet">
+              <option class="bg-white dark:bg-slate-900">28 derniers jours</option>
+              <option class="bg-white dark:bg-slate-900">7 derniers jours</option>
+              <option class="bg-white dark:bg-slate-900">Depuis le début</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="glass-panel rounded-[20px] p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-savoir-ink dark:text-slate-100">Complétion moyenne</span>
+                <span class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-greenDark dark:text-emerald-300">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                </span>
+              </div>
+              <div class="my-3 text-3xl font-semibold tracking-tight text-savoir-ink dark:text-white tabular-nums">78.4%</div>
+              <div class="flex items-center justify-between text-xs text-savoir-muted dark:text-slate-300">
+                <span>Moyenne globale</span>
+                <span class="inline-flex items-center gap-1.5 font-medium text-savoir-ink dark:text-slate-100">
+                  <span class="w-2 h-2 rounded-full bg-savoir-green"></span>+4.2%
+                </span>
+              </div>
+            </div>
+
+            <div class="kpi-card-featured rounded-[20px] p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-savoir-violetDeep dark:text-white">Temps de visionnage</span>
+                <span class="w-8 h-8 rounded-full icon-circle-soft flex items-center justify-center text-savoir-violetDark dark:text-indigo-200">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                </span>
+              </div>
+              <div class="my-3 text-3xl font-semibold tracking-tight text-savoir-violetDeep dark:text-white tabular-nums">1 428 h</div>
+              <div class="flex items-center justify-between text-xs text-savoir-ink/75 dark:text-slate-200">
+                <span>Heures cumulées</span>
+                <span class="inline-flex items-center gap-1.5 font-semibold text-savoir-violetDeep dark:text-white">
+                  <span class="w-2 h-2 rounded-full bg-savoir-violet dark:bg-indigo-300"></span>+12%
+                </span>
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-[20px] p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-savoir-ink dark:text-slate-100">Élèves actifs</span>
+                <span class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-violet dark:text-indigo-300">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                </span>
+              </div>
+              <div class="my-3 text-3xl font-semibold tracking-tight text-savoir-ink dark:text-white tabular-nums">214</div>
+              <div class="flex items-center justify-between text-xs text-savoir-muted dark:text-slate-300">
+                <span>Sur 240 inscrits</span>
+                <span class="inline-flex items-center gap-1.5 font-medium text-savoir-ink dark:text-slate-100">
+                  <span class="w-2 h-2 rounded-full bg-savoir-violet dark:bg-indigo-300"></span>Cohortes
+                </span>
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-[20px] p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-savoir-ink dark:text-slate-100">Score moyen quiz</span>
+                <span class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-greenDark dark:text-emerald-300">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+              </div>
+              <div class="my-3 text-3xl font-semibold tracking-tight text-savoir-ink dark:text-white tabular-nums">16.4 / 20</div>
+              <div class="flex items-center justify-between text-xs text-savoir-muted dark:text-slate-300">
+                <span>Évaluations</span>
+                <span class="inline-flex items-center gap-1.5 font-medium text-savoir-ink dark:text-slate-100">
+                  <span class="w-2 h-2 rounded-full bg-savoir-green"></span>Optimal
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 glass-panel rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="font-semibold text-base text-savoir-ink dark:text-white">Courbe de rétention d'audience</h2>
+                  <p class="text-xs text-savoir-muted dark:text-slate-300">Pourcentage d'élèves présents tout au long de la leçon moyenne</p>
+                </div>
+                <span class="text-xs font-mono font-semibold text-savoir-violet dark:text-indigo-300">78% à la fin</span>
+              </div>
+
+              <div class="w-full h-52 relative">
+                <svg viewBox="0 0 600 180" class="w-full h-full overflow-visible">
+                  <line x1="0" y1="20" x2="600" y2="20" stroke="rgba(148,163,184,0.35)" stroke-dasharray="4"/>
+                  <line x1="0" y1="80" x2="600" y2="80" stroke="rgba(148,163,184,0.35)" stroke-dasharray="4"/>
+                  <line x1="0" y1="140" x2="600" y2="140" stroke="rgba(148,163,184,0.35)" stroke-dasharray="4"/>
+                  <text x="0" y="15" class="text-[10px] fill-slate-500 dark:fill-slate-300">100%</text>
+                  <text x="0" y="75" class="text-[10px] fill-slate-500 dark:fill-slate-300">50%</text>
+                  <text x="0" y="135" class="text-[10px] fill-slate-500 dark:fill-slate-300">0%</text>
+                  <defs>
+                    <linearGradient id="savoirAreaGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#5B4FE9" stop-opacity="0.32"/>
+                      <stop offset="100%" stop-color="#10B981" stop-opacity="0.06"/>
+                    </linearGradient>
+                    <linearGradient id="savoirLineGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#5B4FE9"/>
+                      <stop offset="100%" stop-color="#10B981"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M 30 22 C 120 26, 200 42, 300 48 C 400 54, 480 45, 590 62 L 590 140 L 30 140 Z" fill="url(#savoirAreaGrad)"/>
+                  <path d="M 30 22 C 120 26, 200 42, 300 48 C 400 54, 480 45, 590 62" fill="none" stroke="url(#savoirLineGrad)" stroke-width="3.5" stroke-linecap="round"/>
+                  <text x="30" y="162" class="text-[10px] fill-slate-600 dark:fill-slate-300">00:00 (Intro)</text>
+                  <text x="275" y="162" class="text-[10px] fill-slate-600 dark:fill-slate-300">06:00 (Démo)</text>
+                  <text x="530" y="162" class="text-[10px] fill-slate-600 dark:fill-slate-300">12:30 (Fin)</text>
+                </svg>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-4">
+              <h2 class="font-semibold text-base text-savoir-ink dark:text-white">Taux de complétion par leçon</h2>
+              <div class="space-y-3.5 text-sm">
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5"><span class="font-medium text-savoir-ink dark:text-slate-100">01. Limites finies et asymptotes</span><span class="font-semibold text-savoir-greenDark dark:text-emerald-300 tabular-nums">94%</span></div>
+                  <div class="w-full h-2.5 bg-white/60 dark:bg-slate-800/70 rounded-full overflow-hidden"><div class="h-full bg-savoir-green w-[94%] rounded-full"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5"><span class="font-medium text-savoir-ink dark:text-slate-100">02. Théorème des valeurs intermédiaires</span><span class="font-semibold text-savoir-violet dark:text-indigo-300 tabular-nums">82%</span></div>
+                  <div class="w-full h-2.5 bg-white/60 dark:bg-slate-800/70 rounded-full overflow-hidden"><div class="h-full bg-savoir-violet w-[82%] rounded-full"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5"><span class="font-medium text-savoir-ink dark:text-slate-100">03. Introduction à React 19</span><span class="font-semibold text-savoir-violet dark:text-indigo-300 tabular-nums">91%</span></div>
+                  <div class="w-full h-2.5 bg-white/60 dark:bg-slate-800/70 rounded-full overflow-hidden"><div class="h-full bg-savoir-violet/80 w-[91%] rounded-full"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5"><span class="font-medium text-savoir-ink dark:text-slate-100">04. Cinétique chimique</span><span class="font-semibold text-savoir-muted dark:text-slate-300 tabular-nums">79%</span></div>
+                  <div class="w-full h-2.5 bg-white/60 dark:bg-slate-800/70 rounded-full overflow-hidden"><div class="h-full bg-savoir-green/80 w-[79%] rounded-full"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+              <h2 class="font-semibold text-base text-savoir-ink dark:text-white">Historique & Suivi par élève</h2>
+              <input id="studentSearch" oninput="renderStudents()" type="text" placeholder="Filtrer par nom ou cohorte..." class="px-3.5 py-2 text-sm rounded-xl glass-sub text-savoir-ink dark:text-slate-100 focus:bg-white/80 dark:focus:bg-slate-900/80 focus:outline-none focus:border-savoir-violet placeholder:text-savoir-muted dark:placeholder:text-slate-400">
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead>
+                  <tr class="border-b border-white/60 dark:border-white/15 text-xs text-savoir-muted dark:text-slate-300 uppercase bg-white/45 dark:bg-slate-800/50">
+                    <th class="py-3 px-3 rounded-l-lg">Élève</th>
+                    <th class="py-3 px-4">Cohorte</th>
+                    <th class="py-3 px-4">Complétion globale</th>
+                    <th class="py-3 px-4">Dernière leçon vue</th>
+                    <th class="py-3 px-4 text-right rounded-r-lg">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody" class="divide-y divide-white/50 dark:divide-white/10"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- TIROIR LATÉRAL : HISTORIQUE DÉTAILLÉ D'UN ÉLÈVE -->
+  <div id="studentDrawer" class="fixed inset-y-0 right-0 w-full max-w-md drawer-glass shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-white/60 dark:border-white/15 flex items-center justify-between bg-white/40 dark:bg-slate-900/40">
+      <div class="flex items-center gap-3">
+        <div id="drawerAvatar" class="w-10 h-10 rounded-full icon-pastel-badge text-savoir-violetDark dark:text-indigo-200 font-semibold flex items-center justify-center"></div>
+        <div>
+          <h3 id="drawerName" class="font-semibold text-base text-savoir-ink dark:text-white">Nom de l'élève</h3>
+          <p id="drawerCohort" class="text-xs text-savoir-muted dark:text-slate-300">Cohorte</p>
+        </div>
+      </div>
+      <button onclick="closeStudentDrawer()" class="w-8 h-8 rounded-full icon-circle-soft flex items-center justify-center text-savoir-muted dark:text-slate-300 hover:text-savoir-ink dark:hover:text-white" aria-label="Fermer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="drawerContent" class="p-5 overflow-y-auto flex-1 space-y-4"></div>
+  </div>
+
+  <!-- MODAL TAXONOMIE (Ajouter / Modifier Classe, Matière, Chapitre) -->
+  <div id="taxoModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border border-white dark:border-white/15 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <h3 id="taxoModalTitle" class="text-lg font-semibold text-savoir-ink dark:text-white">Ajouter un élément</h3>
+      <div>
+        <label id="taxoModalLabel" class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-1">Nom</label>
+        <input id="taxoModalInput" type="text" class="w-full px-3 py-2 text-sm rounded-lg bg-savoir-bg dark:bg-slate-800 border border-savoir-border dark:border-slate-700 text-savoir-ink dark:text-white focus:outline-none focus:border-savoir-violet" onkeydown="if(event.key==='Enter') submitTaxoModal()">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeTaxoModal()" class="px-4 py-2 text-sm font-medium rounded-xl bg-savoir-soft dark:bg-slate-800 text-savoir-ink dark:text-slate-200 hover:bg-savoir-border dark:hover:bg-slate-700">Annuler</button>
+        <button onclick="submitTaxoModal()" class="px-4 py-2 text-sm font-semibold rounded-xl bg-savoir-green text-white hover:bg-savoir-greenDark">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMATION DE SUPPRESSION (Taxonomie ou Leçon) -->
+  <div id="confirmDeleteModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border border-white dark:border-white/15 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-lg font-semibold text-savoir-ink dark:text-white">Confirmer la suppression</h3>
+      <p id="confirmDeleteMsg" class="text-sm text-savoir-muted dark:text-slate-300">Êtes-vous sûr de vouloir supprimer cet élément ?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeDeleteModal()" class="px-4 py-2 text-sm font-medium rounded-xl bg-savoir-soft dark:bg-slate-800 text-savoir-ink dark:text-slate-200 hover:bg-savoir-border dark:hover:bg-slate-700">Annuler</button>
+        <button onclick="executeDelete()" class="px-4 py-2 text-sm font-semibold rounded-xl bg-savoir-violet text-white hover:bg-savoir-violetDark">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CRÉATION COHORTE -->
+  <div id="cohortModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white/92 dark:bg-slate-900/92 backdrop-blur-lg border border-white dark:border-white/15 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-lg font-semibold text-savoir-ink dark:text-white">Créer une nouvelle cohorte</h3>
+      <div>
+        <label class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-1">Nom de la cohorte</label>
+        <input id="newCohortName" type="text" placeholder="Ex: Promo Automne 2026" class="w-full px-3 py-2 text-sm rounded-lg bg-savoir-bg dark:bg-slate-800 border border-savoir-border dark:border-slate-700 text-savoir-ink dark:text-white focus:outline-none focus:border-savoir-violet">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-savoir-muted dark:text-slate-300 mb-1">Nombre initial d'élèves</label>
+        <input id="newCohortCount" type="number" value="25" class="w-full px-3 py-2 text-sm rounded-lg bg-savoir-bg dark:bg-slate-800 border border-savoir-border dark:border-slate-700 text-savoir-ink dark:text-white focus:outline-none focus:border-savoir-violet">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeCohortModal()" class="px-4 py-2 text-sm font-medium rounded-xl bg-savoir-soft dark:bg-slate-800 text-savoir-ink dark:text-slate-200 hover:bg-savoir-border dark:hover:bg-slate-700">Annuler</button>
+        <button onclick="saveNewCohort()" class="px-4 py-2 text-sm font-semibold rounded-xl bg-savoir-green text-white hover:bg-savoir-greenDark">Créer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-savoir-ink dark:bg-slate-800 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transform translate-y-20 opacity-0 transition-all duration-300 z-50 border-l-4 border-savoir-green"></div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT INTERACTIF                                     -->
+  <!-- ========================================================= -->
+  <script>
+    // --- GESTION DU MODE JOUR / SOMBRE ---
+    function setTheme(mode, silent = false) {
+      const html = document.documentElement;
+      const btnLight = document.getElementById('btnLightMode');
+      const btnDark = document.getElementById('btnDarkMode');
+
+      if (mode === 'dark') {
+        html.classList.add('dark');
+        btnDark.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-savoir-violet text-white shadow-xs transition';
+        btnLight.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition';
+      } else {
+        html.classList.remove('dark');
+        btnLight.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-savoir-green text-white shadow-xs transition';
+        btnDark.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-savoir-muted hover:text-savoir-ink transition';
+      }
+
+      localStorage.setItem('savoirplus-theme', mode);
+      if (!silent) showToast(mode === 'dark' ? 'Mode sombre activé' : 'Mode jour activé');
+    }
+    setTheme(localStorage.getItem('savoirplus-theme') || 'light', true);
+
+    // --- EFFET PARALLAXE FLUIDE ---
+    (function initDynamicBackground() {
+      const layers = document.querySelectorAll('.parallax-wrap');
+      let targetX = 0, targetY = 0;
+      let currentX = 0, currentY = 0;
+
+      window.addEventListener('mousemove', (e) => {
+        targetX = (e.clientX / window.innerWidth) - 0.5;
+        targetY = (e.clientY / window.innerHeight) - 0.5;
+      }, { passive: true });
+
+      function animateParallax() {
+        currentX += (targetX - currentX) * 0.05;
+        currentY += (targetY - currentY) * 0.05;
+        layers.forEach(layer => {
+          const depth = parseFloat(layer.dataset.depth || 20);
+          layer.style.transform = `translate3d(${(-(currentX * depth)).toFixed(2)}px, ${(-(currentY * depth)).toFixed(2)}px, 0)`;
+        });
+        requestAnimationFrame(animateParallax);
+      }
+      requestAnimationFrame(animateParallax);
+    })();
+
+    // --- ICÔNES SVG (ZÉRO ÉMOTICÔNE) ---
+    const ICONS = {
+      grip: `<svg class="w-4 h-4 text-savoir-muted dark:text-slate-400" fill="currentColor" viewBox="0 0 20 20"><path d="M7 4a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm0 6a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm0 6a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm8-12a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm0 6a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm0 6a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/></svg>`,
+      plus: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>`,
+      edit: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>`,
+      trash: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`,
+      users: `<svg class="w-3.5 h-3.5 text-savoir-violet dark:text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`,
+      lock: `<svg class="w-4 h-4 text-savoir-violet dark:text-indigo-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`,
+      unlock: `<svg class="w-4 h-4 text-savoir-greenDark dark:text-emerald-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>`,
+      chevron: (open) => `<svg class="w-3.5 h-3.5 text-savoir-muted dark:text-slate-400 transition-transform ${open ? 'rotate-90' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>`
+    };
+
+    function previewCustomLogo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = document.getElementById('sideLogoPreview');
+      img.src = url;
+      img.classList.remove('hidden');
+      document.getElementById('sideLogoPlaceholder').classList.add('hidden');
+      showToast('Logo Savoir+ prévisualisé dans le menu.');
+    }
+
+    // =========================================================
+    // MODÈLE DE TAXONOMIE HIÉRARCHIQUE (CLASSES > MATIÈRES > CHAPITRES > LEÇONS)
+    // =========================================================
+    let taxonomy = [
+      {
+        id: 'cls-1',
+        name: 'Terminale S',
+        expanded: true,
+        subjects: [
+          {
+            id: 'sub-1',
+            name: 'Mathématiques',
+            expanded: true,
+            chapters: [
+              {
+                id: 'ch-1',
+                name: 'Chapitre 1 : Fonctions & Limites',
+                lessons: [
+                  { id: 'l-1', title: '01. Limites finies et asymptotes', desc: 'Étude complète des limites en l\'infini et interprétation graphique.', duration: '12:40', status: 'Publiée', views: 214, completion: '94%', thumb: 'from-savoir-violet to-indigo-800', markers: [{ time: '00:00', label: 'Introduction', type: 'chapter' }, { time: '04:20', label: 'Asymptote verticale', type: 'chapter' }] },
+                  { id: 'l-2', title: '02. Théorème des valeurs intermédiaires', desc: 'Application directe à la résolution d\'équations.', duration: '15:15', status: 'Publiée', views: 189, completion: '82%', thumb: 'from-savoir-green to-teal-700', markers: [{ time: '00:00', label: 'Énoncé du théorème', type: 'chapter' }, { time: '07:10', label: 'Quiz : Continuité', type: 'quiz' }] },
+                  { id: 'l-3', title: '03. Exercices types Baccalauréat', desc: 'Synthèse et méthode de rédaction complète.', duration: '18:30', status: 'Brouillon', views: 0, completion: '-', thumb: 'from-indigo-600 to-savoir-violet', markers: [{ time: '00:00', label: 'Sujet 1', type: 'chapter' }] }
+                ]
+              },
+              {
+                id: 'ch-2',
+                name: 'Chapitre 2 : Nombres complexes',
+                lessons: [
+                  { id: 'l-4', title: '01. Forme algébrique et conjugué', desc: 'Représentation géométrique dans le plan complexe.', duration: '11:20', status: 'Publiée', views: 164, completion: '88%', thumb: 'from-savoir-green to-emerald-800', markers: [] }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'sub-2',
+            name: 'Physique-Chimie',
+            expanded: false,
+            chapters: [
+              {
+                id: 'ch-3',
+                name: 'Chapitre 1 : Cinétique chimique',
+                lessons: [
+                  { id: 'l-5', title: '01. Vitesse de réaction et facteurs cinétiques', desc: 'Expériences et courbes de suivi temporel.', duration: '14:10', status: 'Publiée', views: 152, completion: '79%', thumb: 'from-savoir-violet to-purple-800', markers: [] }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'cls-2',
+        name: 'Licence 1 Informatique',
+        expanded: false,
+        subjects: [
+          {
+            id: 'sub-3',
+            name: 'Développement Web',
+            expanded: true,
+            chapters: [
+              {
+                id: 'ch-4',
+                name: 'Chapitre 1 : React & TypeScript',
+                lessons: [
+                  { id: 'l-6', title: '01. Introduction à React 19 & Vite', desc: 'Mise en place de l\'environnement moderne.', duration: '08:45', status: 'Publiée', views: 210, completion: '91%', thumb: 'from-savoir-violet to-blue-800', markers: [] },
+                  { id: 'l-7', title: '02. Hooks avancés & Optimisation', desc: 'useMemo, useCallback et hooks personnalisés.', duration: '16:05', status: 'Brouillon', views: 0, completion: '-', thumb: 'from-slate-600 to-slate-800', markers: [] }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    let activeSelection = { type: 'chapter', classId: 'cls-1', subjectId: 'sub-1', chapterId: 'ch-1' };
+    let statusFilter = 'all';
+    let globalQuery = '';
+    let editingLessonRef = null; // { classId, subjectId, chapterId, lessonId } ou null
+
+    // Helpers taxonomie
+    function countSubjectLessons(sub) {
+      return sub.chapters.reduce((acc, ch) => acc + ch.lessons.length, 0);
+    }
+    function countClassLessons(cls) {
+      return cls.subjects.reduce((acc, sub) => acc + countSubjectLessons(sub), 0);
+    }
+    function findChapter(classId, subjectId, chapterId) {
+      const cls = taxonomy.find(c => c.id === classId);
+      const sub = cls?.subjects.find(s => s.id === subjectId);
+      const ch = sub?.chapters.find(x => x.id === chapterId);
+      return { cls, sub, ch };
+    }
+
+    // --- RENDU DE L'ARBORESCENCE TAXONOMIQUE (CLASSES > MATIÈRES > CHAPITRES) ---
+    function renderTaxonomyTree() {
+      const container = document.getElementById('taxonomyTree');
+      if (taxonomy.length === 0) {
+        container.innerHTML = `<div class="p-4 text-center text-xs text-savoir-muted dark:text-slate-300 glass-sub rounded-xl">Aucune classe définie. Cliquez sur + Classe pour commencer.</div>`;
+        return;
+      }
+
+      container.innerHTML = taxonomy.map(cls => {
+        const clsSelected = activeSelection.type === 'class' && activeSelection.classId === cls.id;
+        return `
+        <div class="space-y-1">
+          <!-- Niveau 1 : Classe -->
+          <div class="group flex items-center justify-between px-2 py-1.5 rounded-xl cursor-pointer transition ${clsSelected ? 'bg-savoir-violetSoft/85 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-200' : 'hover:bg-white/55 dark:hover:bg-white/10 text-savoir-ink dark:text-slate-100'}">
+            <div class="flex items-center gap-2 min-w-0 flex-1" onclick="toggleClassNode('${cls.id}')">
+              ${ICONS.chevron(cls.expanded)}
+              <span class="w-6 h-6 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-violet dark:text-indigo-300 shrink-0 text-[10px] font-bold">C</span>
+              <span class="font-semibold truncate" onclick="event.stopPropagation(); selectTaxoNode('class', '${cls.id}')">${cls.name}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <div class="hidden group-hover:flex items-center gap-0.5 mr-1">
+                <button onclick="event.stopPropagation(); openTaxoModal('add', 'subject', '${cls.id}')" title="Ajouter une matière" class="p-1 rounded hover:bg-white/70 dark:hover:bg-slate-700 text-savoir-greenDark dark:text-emerald-300">${ICONS.plus}</button>
+                <button onclick="event.stopPropagation(); openTaxoModal('edit', 'class', '${cls.id}')" title="Renommer la classe" class="p-1 rounded hover:bg-white/70 dark:hover:bg-slate-700 text-savoir-violet dark:text-indigo-300">${ICONS.edit}</button>
+                <button onclick="event.stopPropagation(); confirmDeleteTaxo('class', '${cls.id}')" title="Supprimer la classe" class="p-1 rounded hover:bg-white/70 dark:hover:bg-slate-700 text-savoir-muted hover:text-savoir-ink dark:text-slate-300">${ICONS.trash}</button>
+              </div>
+              <span class="text-xs font-mono text-savoir-muted dark:text-slate-400 px-1">${countClassLessons(cls)}</span>
+            </div>
+          </div>
+
+          <!-- Niveau 2 : Matières -->
+          <div class="${cls.expanded ? '' : 'hidden'} pl-5 space-y-1">
+            ${cls.subjects.map(sub => {
+              const subSelected = activeSelection.type === 'subject' && activeSelection.subjectId === sub.id;
+              return `
+              <div>
+                <div class="group flex items-center justify-between px-2 py-1.5 rounded-xl cursor-pointer transition ${subSelected ? 'bg-savoir-violetSoft/85 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-200' : 'hover:bg-white/55 dark:hover:bg-white/10 text-savoir-ink dark:text-slate-200'}">
+                  <div class="flex items-center gap-2 min-w-0 flex-1" onclick="toggleSubjectNode('${cls.id}', '${sub.id}')">
+                    ${ICONS.chevron(sub.expanded)}
+                    <span class="w-5 h-5 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-greenDark dark:text-emerald-300 shrink-0 text-[9px] font-bold">M</span>
+                    <span class="font-medium truncate" onclick="event.stopPropagation(); selectTaxoNode('subject', '${cls.id}', '${sub.id}')">${sub.name}</span>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <div class="hidden group-hover:flex items-center gap-0.5 mr-1">
+                      <button onclick="event.stopPropagation(); openTaxoModal('add', 'chapter', '${cls.id}', '${sub.id}')" title="Ajouter un chapitre" class="p-1 rounded hover:bg-white/70 dark:hover:bg-slate-700 text-savoir-greenDark dark:text-emerald-300">${ICONS.plus}</button>
+                      <button onclick="event.stopPropagation(); openTaxoModal('edit', 'subject', '${cls.id}', '${sub.id}')" title="Renommer la matière" class="p-1 rounded hover:bg-white/70 dark:hover:bg-slate-700 text-savoir-violet dark:text-indigo-300">${ICONS.edit}</button>
+                      <button onclick="event.stopPropagation(); confirmDeleteTaxo('subject', '${cls.id}', '${sub.id}')" title="Supprimer la matière" class="p-1 rounded hover:bg-white/70 dark:hover:bg-slate-700 text-savoir-muted hover:text-savoir-ink dark:text-slate-300">${ICONS.trash}</button>
+                    </div>
+                    <span class="text-xs font-mono text-savoir-muted dark:text-slate-400 px-1">${countSubjectLessons(sub)}</span>
+                  </div>
+                </div>
+
+                <!-- Niveau 3 : Chapitres -->
+                <div class="${sub.expanded ? '' : 'hidden'} pl-6 space-y-1 mt-0.5">
+                  ${sub.chapters.map(ch => {
+                    const chSelected = activeSelection.type === 'chapter' && activeSelection.chapterId === ch.id;
+                    return `
+                    <div onclick="selectTaxoNode('chapter', '${cls.id}', '${sub.id}', '${ch.id}')"
+                      class="group flex items-center justify-between px-2.5 py-1.5 rounded-xl cursor-pointer transition ${chSelected ? 'bg-savoir-violetSoft/90 dark:bg-indigo-500/30 text-savoir-violet dark:text-indigo-200 font-semibold' : 'hover:bg-white/55 dark:hover:bg-white/10 text-savoir-ink dark:text-slate-300'}">
+                      <span class="truncate text-xs flex-1">${ch.name}</span>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <div class="hidden group-hover:flex items-center gap-0.5 mr-1">
+                          <button onclick="event.stopPropagation(); openTaxoModal('edit', 'chapter', '${cls.id}', '${sub.id}', '${ch.id}')" title="Renommer le chapitre" class="p-0.5 rounded hover:bg-white/70 dark:hover:bg-slate-700 text-savoir-violet dark:text-indigo-300">${ICONS.edit}</button>
+                          <button onclick="event.stopPropagation(); confirmDeleteTaxo('chapter', '${cls.id}', '${sub.id}', '${ch.id}')" title="Supprimer le chapitre" class="p-0.5 rounded hover:bg-white/70 dark:hover:bg-slate-700 text-savoir-muted hover:text-savoir-ink dark:text-slate-300">${ICONS.trash}</button>
+                        </div>
+                        <span class="text-[11px] font-mono opacity-80">${ch.lessons.length}</span>
+                      </div>
+                    </div>`;
+                  }).join('')}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function toggleClassNode(classId) {
+      const cls = taxonomy.find(c => c.id === classId);
+      if (cls) cls.expanded = !cls.expanded;
+      renderTaxonomyTree();
+    }
+
+    function toggleSubjectNode(classId, subjectId) {
+      const cls = taxonomy.find(c => c.id === classId);
+      const sub = cls?.subjects.find(s => s.id === subjectId);
+      if (sub) sub.expanded = !sub.expanded;
+      renderTaxonomyTree();
+    }
+
+    function selectTaxoNode(type, classId, subjectId = null, chapterId = null) {
+      activeSelection = { type, classId, subjectId, chapterId };
+      const cls = taxonomy.find(c => c.id === classId);
+      if (cls) cls.expanded = true;
+      const sub = cls?.subjects.find(s => s.id === subjectId);
+      if (sub) sub.expanded = true;
+      renderTaxonomyTree();
+      renderCatalog();
+    }
+
+    // --- MODALES CRUD TAXONOMIE (CLASSE, MATIÈRE, CHAPITRE) ---
+    let taxoModalCtx = null;
+    function openTaxoModal(mode, level, classId = null, subjectId = null, chapterId = null) {
+      taxoModalCtx = { mode, level, classId, subjectId, chapterId };
+      const labels = { class: 'Classe', subject: 'Matière', chapter: 'Chapitre' };
+      const titleEl = document.getElementById('taxoModalTitle');
+      const labelEl = document.getElementById('taxoModalLabel');
+      const inputEl = document.getElementById('taxoModalInput');
+
+      titleEl.textContent = `${mode === 'add' ? 'Ajouter' : 'Modifier'} : ${labels[level]}`;
+      labelEl.textContent = `Nom de la ${labels[level].toLowerCase()}`;
+
+      let currentVal = '';
+      if (mode === 'edit') {
+        const { cls, sub, ch } = findChapter(classId, subjectId, chapterId);
+        if (level === 'class') currentVal = cls?.name || '';
+        if (level === 'subject') currentVal = sub?.name || '';
+        if (level === 'chapter') currentVal = ch?.name || '';
+      }
+      inputEl.value = currentVal;
+      document.getElementById('taxoModal').classList.replace('hidden', 'flex');
+      setTimeout(() => inputEl.focus(), 50);
+    }
+
+    function closeTaxoModal() {
+      document.getElementById('taxoModal').classList.replace('flex', 'hidden');
+    }
+
+    function submitTaxoModal() {
+      const val = document.getElementById('taxoModalInput').value.trim();
+      if (!val || !taxoModalCtx) return;
+      const { mode, level, classId, subjectId, chapterId } = taxoModalCtx;
+
+      if (mode === 'add') {
+        if (level === 'class') {
+          const newCls = { id: 'cls-' + Date.now(), name: val, expanded: true, subjects: [] };
+          taxonomy.push(newCls);
+          activeSelection = { type: 'class', classId: newCls.id, subjectId: null, chapterId: null };
+        } else if (level === 'subject') {
+          const cls = taxonomy.find(c => c.id === classId);
+          if (cls) {
+            cls.expanded = true;
+            const newSub = { id: 'sub-' + Date.now(), name: val, expanded: true, chapters: [] };
+            cls.subjects.push(newSub);
+            activeSelection = { type: 'subject', classId: cls.id, subjectId: newSub.id, chapterId: null };
+          }
+        } else if (level === 'chapter') {
+          const { cls, sub } = findChapter(classId, subjectId, null);
+          if (sub) {
+            cls.expanded = true;
+            sub.expanded = true;
+            const newCh = { id: 'ch-' + Date.now(), name: val, lessons: [] };
+            sub.chapters.push(newCh);
+            activeSelection = { type: 'chapter', classId: cls.id, subjectId: sub.id, chapterId: newCh.id };
+          }
+        }
+        showToast(`"${val}" ajouté à la taxonomie`);
+      } else {
+        const { cls, sub, ch } = findChapter(classId, subjectId, chapterId);
+        if (level === 'class' && cls) cls.name = val;
+        if (level === 'subject' && sub) sub.name = val;
+        if (level === 'chapter' && ch) ch.name = val;
+        showToast(`Renommé en "${val}"`);
+      }
+
+      closeTaxoModal();
+      renderTaxonomyTree();
+      renderCatalog();
+      syncEditorTaxoSelects();
+    }
+
+    // --- SUPPRESSION (TAXONOMIE OU LEÇON) ---
+    let pendingDeleteFn = null;
+    function confirmDeleteTaxo(level, classId, subjectId = null, chapterId = null) {
+      const { cls, sub, ch } = findChapter(classId, subjectId, chapterId);
+      const targetName = level === 'class' ? cls?.name : level === 'subject' ? sub?.name : ch?.name;
+      document.getElementById('confirmDeleteMsg').textContent = `Voulez-vous supprimer "${targetName}" ainsi que tout son contenu ?`;
+      pendingDeleteFn = () => {
+        if (level === 'class') {
+          taxonomy = taxonomy.filter(c => c.id !== classId);
+          if (activeSelection.classId === classId) activeSelection = { type: null, classId: null, subjectId: null, chapterId: null };
+        } else if (level === 'subject' && cls) {
+          cls.subjects = cls.subjects.filter(s => s.id !== subjectId);
+          if (activeSelection.subjectId === subjectId) activeSelection = { type: 'class', classId, subjectId: null, chapterId: null };
+        } else if (level === 'chapter' && sub) {
+          sub.chapters = sub.chapters.filter(x => x.id !== chapterId);
+          if (activeSelection.chapterId === chapterId) activeSelection = { type: 'subject', classId, subjectId, chapterId: null };
+        }
+        renderTaxonomyTree();
+        renderCatalog();
+        syncEditorTaxoSelects();
+        showToast(`"${targetName}" supprimé`);
+      };
+      document.getElementById('confirmDeleteModal').classList.replace('hidden', 'flex');
+    }
+
+    function confirmDeleteLesson(classId, subjectId, chapterId, lessonId) {
+      const { ch } = findChapter(classId, subjectId, chapterId);
+      const lesson = ch?.lessons.find(l => l.id === lessonId);
+      if (!lesson) return;
+      document.getElementById('confirmDeleteMsg').textContent = `Voulez-vous supprimer définitivement la leçon "${lesson.title}" ?`;
+      pendingDeleteFn = () => {
+        ch.lessons = ch.lessons.filter(l => l.id !== lessonId);
+        if (editingLessonRef && editingLessonRef.lessonId === lessonId) resetEditorForm(true);
+        renderTaxonomyTree();
+        renderCatalog();
+        showToast(`Leçon "${lesson.title}" supprimée`);
+      };
+      document.getElementById('confirmDeleteModal').classList.replace('hidden', 'flex');
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('confirmDeleteModal').classList.replace('flex', 'hidden');
+      pendingDeleteFn = null;
+    }
+    function executeDelete() {
+      if (pendingDeleteFn) pendingDeleteFn();
+      closeDeleteModal();
+    }
+
+    // --- CATALOGUE DES LEÇONS (FILTRE, STATUT, MODIFICATION, SUPPRESSION, DRAG & DROP) ---
+    function setStatusFilter(status) {
+      statusFilter = status;
+      const map = { all: 'filter-all', 'Publiée': 'filter-pub', 'Brouillon': 'filter-draft' };
+      Object.entries(map).forEach(([k, id]) => {
+        const btn = document.getElementById(id);
+        if (k === status) {
+          btn.className = 'px-3 py-1 rounded-full bg-savoir-violet text-white transition';
+        } else {
+          btn.className = 'px-3 py-1 rounded-full text-savoir-muted dark:text-slate-300 transition';
+        }
+      });
+      renderCatalog();
+    }
+
+    function handleGlobalSearch(val) {
+      globalQuery = val.trim().toLowerCase();
+      renderCatalog();
+    }
+
+    function collectSelectedLessons() {
+      const results = [];
+      taxonomy.forEach(cls => {
+        if (!globalQuery && activeSelection.classId && cls.id !== activeSelection.classId) return;
+        cls.subjects.forEach(sub => {
+          if (!globalQuery && activeSelection.subjectId && sub.id !== activeSelection.subjectId) return;
+          sub.chapters.forEach(ch => {
+            if (!globalQuery && activeSelection.type === 'chapter' && activeSelection.chapterId && ch.id !== activeSelection.chapterId) return;
+            ch.lessons.forEach((lesson, idx) => {
+              const matchesStatus = statusFilter === 'all' || lesson.status === statusFilter;
+              const matchesSearch = !globalQuery ||
+                lesson.title.toLowerCase().includes(globalQuery) ||
+                cls.name.toLowerCase().includes(globalQuery) ||
+                sub.name.toLowerCase().includes(globalQuery) ||
+                ch.name.toLowerCase().includes(globalQuery);
+              if (matchesStatus && matchesSearch) {
+                results.push({ lesson, idx, classId: cls.id, subjectId: sub.id, chapterId: ch.id, path: `${cls.name} > ${sub.name} > ${ch.name}` });
+              }
+            });
+          });
+        });
+      });
+      return results;
+    }
+
+    let draggedLessonIdx = null;
+    function renderCatalog() {
+      const breadcrumbEl = document.getElementById('catalogBreadcrumb');
+      const titleEl = document.getElementById('currentFolderTitle');
+      const hintEl = document.getElementById('catalogHint');
+      const container = document.getElementById('sortableCatalog');
+
+      if (globalQuery) {
+        breadcrumbEl.textContent = 'Recherche globale active';
+        titleEl.textContent = `Résultats pour "${globalQuery}"`;
+        hintEl.textContent = 'Effacez la recherche en haut pour revenir à l\'arborescence ciblée.';
+      } else {
+        const { cls, sub, ch } = findChapter(activeSelection.classId, activeSelection.subjectId, activeSelection.chapterId);
+        if (activeSelection.type === 'chapter' && ch) {
+          breadcrumbEl.textContent = `${cls.name} > ${sub.name}`;
+          titleEl.textContent = ch.name;
+          hintEl.textContent = 'Glissez les leçons par la poignée à gauche pour réorganiser l\'ordre dans ce chapitre.';
+        } else if (activeSelection.type === 'subject' && sub) {
+          breadcrumbEl.textContent = cls.name;
+          titleEl.textContent = sub.name;
+          hintEl.textContent = 'Vue globale de la matière (sélectionnez un chapitre à gauche pour réordonner).';
+        } else if (activeSelection.type === 'class' && cls) {
+          breadcrumbEl.textContent = 'Taxonomie';
+          titleEl.textContent = cls.name;
+          hintEl.textContent = 'Vue globale de la classe (sélectionnez un chapitre à gauche pour réordonner).';
+        } else {
+          breadcrumbEl.textContent = 'Taxonomie';
+          titleEl.textContent = 'Aucune sélection';
+          hintEl.textContent = 'Sélectionnez ou créez une classe dans la colonne de gauche.';
+        }
+      }
+
+      const items = collectSelectedLessons();
+      if (items.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-sm text-savoir-muted dark:text-slate-300 border border-dashed border-white/70 dark:border-white/20 rounded-xl glass-sub">Aucune leçon trouvée pour cette sélection.</div>`;
+        return;
+      }
+
+      const canReorder = !globalQuery && activeSelection.type === 'chapter' && statusFilter === 'all';
+      container.innerHTML = items.map(entry => {
+        const { lesson, idx, classId, subjectId, chapterId, path } = entry;
+        const isPub = lesson.status === 'Publiée';
+        return `
+        <div ${canReorder ? `draggable="true" ondragstart="dragStart(event, ${idx})" ondragover="dragOver(event)" ondrop="dropItem(event, ${idx})"` : ''}
+          class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 p-3 rounded-xl glass-sub hover:border-savoir-violet hover:bg-white/70 dark:hover:bg-slate-800/70 transition ${canReorder ? 'cursor-grab active:cursor-grabbing' : ''}">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            ${canReorder ? `<span class="select-none px-1 flex items-center shrink-0">${ICONS.grip}</span>` : ''}
+            <div class="w-24 aspect-video rounded-lg bg-gradient-to-br ${lesson.thumb} shrink-0 relative flex items-center justify-center shadow-xs">
+              <span class="text-[10px] bg-black/75 text-white px-1.5 py-0.5 rounded absolute bottom-1 right-1 font-mono">${lesson.duration}</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="font-semibold text-sm text-savoir-ink dark:text-white truncate">${lesson.title}</p>
+              ${activeSelection.type !== 'chapter' || globalQuery ? `<p class="text-[11px] text-savoir-violet dark:text-indigo-300 truncate mt-0.5">${path}</p>` : ''}
+              <div class="flex flex-wrap items-center gap-2.5 text-xs text-savoir-muted dark:text-slate-300 mt-1">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isPub ? 'bg-savoir-greenSoft/90 dark:bg-emerald-500/20 text-savoir-greenDark dark:text-emerald-300' : 'bg-savoir-violetSoft/90 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-300'}">${lesson.status}</span>
+                <span>${lesson.views} vues</span>
+                <span>Complétion : <b class="text-savoir-ink dark:text-white">${lesson.completion}</b></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions sur la leçon : Basculer Brouillon/Publiée, Modifier, Supprimer -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="toggleLessonStatus('${classId}', '${subjectId}', '${chapterId}', '${lesson.id}')"
+              class="px-2.5 py-1.5 rounded-full text-[11px] font-semibold transition ${isPub ? 'glass-sub text-savoir-muted dark:text-slate-200 hover:text-savoir-violet' : 'bg-savoir-green text-white hover:bg-savoir-greenDark'}">
+              ${isPub ? 'Passer en brouillon' : 'Publier'}
+            </button>
+            <button onclick="editLesson('${classId}', '${subjectId}', '${chapterId}', '${lesson.id}')"
+              class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center text-savoir-violet dark:text-indigo-300 hover:scale-105 transition" title="Modifier la leçon">
+              ${ICONS.edit}
+            </button>
+            <button onclick="confirmDeleteLesson('${classId}', '${subjectId}', '${chapterId}', '${lesson.id}')"
+              class="w-8 h-8 rounded-full icon-circle-soft flex items-center justify-center text-savoir-muted dark:text-slate-300 hover:text-savoir-ink dark:hover:text-white hover:scale-105 transition" title="Supprimer la leçon">
+              ${ICONS.trash}
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function toggleLessonStatus(classId, subjectId, chapterId, lessonId) {
+      const { ch } = findChapter(classId, subjectId, chapterId);
+      const lesson = ch?.lessons.find(l => l.id === lessonId);
+      if (!lesson) return;
+      lesson.status = lesson.status === 'Publiée' ? 'Brouillon' : 'Publiée';
+      renderCatalog();
+      showToast(`Leçon "${lesson.title}" passée en ${lesson.status}`);
+    }
+
+    function dragStart(e, idx) {
+      draggedLessonIdx = idx;
+      e.currentTarget.classList.add('sortable-ghost');
+    }
+    function dragOver(e) { e.preventDefault(); }
+    function dropItem(e, targetIdx) {
+      e.preventDefault();
+      if (draggedLessonIdx === null || draggedLessonIdx === targetIdx) return;
+      const { ch } = findChapter(activeSelection.classId, activeSelection.subjectId, activeSelection.chapterId);
+      if (!ch) return;
+      const [moved] = ch.lessons.splice(draggedLessonIdx, 1);
+      ch.lessons.splice(targetIdx, 0, moved);
+      draggedLessonIdx = null;
+      renderCatalog();
+      showToast('Ordre des leçons mis à jour');
+    }
+
+    // --- SYNCHRONISATION ÉDITEUR <-> TAXONOMIE & CRUD LEÇON ---
+    function syncEditorTaxoSelects(targetClassId = null, targetSubjectId = null, targetChapterId = null) {
+      const selCls = document.getElementById('metaClasse');
+      const selSub = document.getElementById('metaMatiere');
+      const selCh = document.getElementById('metaChapitre');
+
+      if (taxonomy.length === 0) {
+        selCls.innerHTML = '<option value="">Aucune classe</option>';
+        selSub.innerHTML = '<option value="">Aucune matière</option>';
+        selCh.innerHTML = '<option value="">Aucun chapitre</option>';
+        return;
+      }
+
+      selCls.innerHTML = taxonomy.map(c => `<option value="${c.id}" class="bg-white dark:bg-slate-900">${c.name}</option>`).join('');
+      selCls.value = (targetClassId && taxonomy.some(c => c.id === targetClassId)) ? targetClassId : taxonomy[0].id;
+
+      const cls = taxonomy.find(c => c.id === selCls.value);
+      if (!cls || cls.subjects.length === 0) {
+        selSub.innerHTML = '<option value="">Aucune matière</option>';
+        selCh.innerHTML = '<option value="">Aucun chapitre</option>';
+        return;
+      }
+      selSub.innerHTML = cls.subjects.map(s => `<option value="${s.id}" class="bg-white dark:bg-slate-900">${s.name}</option>`).join('');
+      selSub.value = (targetSubjectId && cls.subjects.some(s => s.id === targetSubjectId)) ? targetSubjectId : cls.subjects[0].id;
+
+      const sub = cls.subjects.find(s => s.id === selSub.value);
+      if (!sub || sub.chapters.length === 0) {
+        selCh.innerHTML = '<option value="">Aucun chapitre</option>';
+        return;
+      }
+      selCh.innerHTML = sub.chapters.map(x => `<option value="${x.id}" class="bg-white dark:bg-slate-900">${x.name}</option>`).join('');
+      selCh.value = (targetChapterId && sub.chapters.some(x => x.id === targetChapterId)) ? targetChapterId : sub.chapters[0].id;
+    }
+
+    function onEditorClassChange() {
+      syncEditorTaxoSelects(document.getElementById('metaClasse').value, null, null);
+    }
+    function onEditorSubjectChange() {
+      syncEditorTaxoSelects(document.getElementById('metaClasse').value, document.getElementById('metaMatiere').value, null);
+    }
+
+    function startNewLessonFromCatalog() {
+      resetEditorForm(true);
+      syncEditorTaxoSelects(activeSelection.classId, activeSelection.subjectId, activeSelection.chapterId);
+      switchTab('upload');
+    }
+
+    function startNewLesson() {
+      resetEditorForm(true);
+      syncEditorTaxoSelects(activeSelection.classId, activeSelection.subjectId, activeSelection.chapterId);
+      switchTab('upload');
+    }
+
+    function resetEditorForm(silent = false) {
+      editingLessonRef = null;
+      document.getElementById('editorHeading').textContent = 'Téléversement & Éditeur de leçon';
+      document.getElementById('editingBadge').classList.add('hidden');
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      document.getElementById('metaTitle').value = '';
+      document.getElementById('metaDesc').value = '';
+      document.getElementById('metaDuration').value = '12:30';
+      document.getElementById('metaStatus').value = 'Publiée';
+      document.getElementById('previewOverlayTitle').textContent = 'Nouvelle leçon vidéo';
+      renderEditorMarkers([
+        { time: '00:00', label: 'Introduction', type: 'chapter' },
+        { time: '04:15', label: 'Point Quiz', type: 'quiz' }
+      ]);
+      if (!silent) showToast('Éditeur réinitialisé pour une nouvelle leçon');
+    }
+
+    function editLesson(classId, subjectId, chapterId, lessonId) {
+      const { ch } = findChapter(classId, subjectId, chapterId);
+      const lesson = ch?.lessons.find(l => l.id === lessonId);
+      if (!lesson) return;
+
+      editingLessonRef = { classId, subjectId, chapterId, lessonId };
+      document.getElementById('editorHeading').textContent = 'Modifier la leçon';
+      document.getElementById('editingBadge').classList.remove('hidden');
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+      document.getElementById('metaTitle').value = lesson.title;
+      document.getElementById('metaDesc').value = lesson.desc || '';
+      document.getElementById('metaDuration').value = lesson.duration || '12:30';
+      document.getElementById('metaStatus').value = lesson.status;
+      document.getElementById('previewOverlayTitle').textContent = lesson.title;
+
+      syncEditorTaxoSelects(classId, subjectId, chapterId);
+      const thumbBtn = Array.from(document.querySelectorAll('.thumb-opt')).find(b => b.dataset.thumb === lesson.thumb);
+      if (thumbBtn) selectThumb(thumbBtn);
+
+      renderEditorMarkers(lesson.markers && lesson.markers.length ? lesson.markers : [{ time: '00:00', label: 'Introduction', type: 'chapter' }]);
+      switchTab('upload');
+      showToast(`Édition de "${lesson.title}"`);
+    }
+
+    function getSelectedThumb() {
+      const active = document.querySelector('.thumb-opt.ring-2');
+      return active?.dataset.thumb || 'from-savoir-violet to-indigo-800';
+    }
+
+    function getCurrentEditorMarkers() {
+      return Array.from(document.querySelectorAll('#markersList > span')).map(el => ({
+        time: el.dataset.time || '00:00',
+        label: el.dataset.label || 'Repère',
+        type: el.dataset.type || 'chapter'
+      }));
+    }
+
+    function saveLesson(forcedStatus) {
+      const title = document.getElementById('metaTitle').value.trim();
+      if (!title) {
+        showToast('Veuillez saisir un titre pour la leçon.');
+        document.getElementById('metaTitle').focus();
+        return;
+      }
+
+      const targetClsId = document.getElementById('metaClasse').value;
+      const targetSubId = document.getElementById('metaMatiere').value;
+      const targetChId = document.getElementById('metaChapitre').value;
+      const { ch: targetChapter } = findChapter(targetClsId, targetSubId, targetChId);
+
+      if (!targetChapter) {
+        showToast('Veuillez d\'abord sélectionner ou créer un chapitre dans la taxonomie.');
+        return;
+      }
+
+      const status = forcedStatus || document.getElementById('metaStatus').value || 'Publiée';
+      const desc = document.getElementById('metaDesc').value.trim();
+      const duration = document.getElementById('metaDuration').value.trim() || '12:30';
+      const thumb = getSelectedThumb();
+      const markers = getCurrentEditorMarkers();
+
+      if (editingLessonRef) {
+        const { ch: oldCh } = findChapter(editingLessonRef.classId, editingLessonRef.subjectId, editingLessonRef.chapterId);
+        const existingIdx = oldCh ? oldCh.lessons.findIndex(l => l.id === editingLessonRef.lessonId) : -1;
+        if (existingIdx !== -1) {
+          const updated = {
+            ...oldCh.lessons[existingIdx],
+            title, desc, duration, status, thumb, markers
+          };
+          if (oldCh.id === targetChapter.id) {
+            oldCh.lessons[existingIdx] = updated;
+          } else {
+            oldCh.lessons.splice(existingIdx, 1);
+            targetChapter.lessons.push(updated);
+          }
+        }
+        showToast(`Leçon "${title}" mise à jour (${status})`);
+      } else {
+        targetChapter.lessons.push({
+          id: 'l-' + Date.now(),
+          title,
+          desc,
+          duration,
+          status,
+          views: 0,
+          completion: status === 'Publiée' ? '0%' : '-',
+          thumb,
+          markers
+        });
+        showToast(`Leçon "${title}" enregistrée en ${status}`);
+      }
+
+      activeSelection = { type: 'chapter', classId: targetClsId, subjectId: targetSubId, chapterId: targetChId };
+      resetEditorForm(true);
+      syncEditorTaxoSelects(targetClsId, targetSubId, targetChId);
+      renderTaxonomyTree();
+      renderCatalog();
+      switchTab('catalog');
+    }
+
+    // --- ÉDITEUR VIDÉO ---
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('videoFileInput');
+
+    ['dragenter', 'dragover'].forEach(ev => {
+      dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('drag-over-zone'); });
+    });
+    ['dragleave', 'drop'].forEach(ev => {
+      dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('drag-over-zone'); });
+    });
+    dropZone.addEventListener('drop', e => {
+      const file = e.dataTransfer.files[0];
+      if (file) handleVideoFile(file);
+    });
+    fileInput.addEventListener('change', e => {
+      if (e.target.files[0]) handleVideoFile(e.target.files[0]);
+    });
+
+    function handleVideoFile(file) {
+      simulateUpload(file.name);
+      const videoEl = document.getElementById('studioVideo');
+      videoEl.src = URL.createObjectURL(file);
+      videoEl.classList.remove('hidden');
+      document.getElementById('mockVideoPlayer').classList.add('hidden');
+      document.getElementById('metaTitle').value = file.name.replace(/\.[^/.]+$/, "");
+      document.getElementById('previewOverlayTitle').textContent = document.getElementById('metaTitle').value;
+    }
+
+    function simulateUpload(filename) {
+      document.getElementById('dropZoneContent').classList.add('hidden');
+      const box = document.getElementById('uploadProgressBox');
+      box.classList.remove('hidden');
+      document.getElementById('uploadFileName').textContent = filename;
+
+      let pct = 0;
+      const bar = document.getElementById('uploadBar');
+      const pctText = document.getElementById('uploadPercent');
+      const timer = setInterval(() => {
+        pct += 12;
+        if (pct >= 100) {
+          pct = 100;
+          clearInterval(timer);
+          document.getElementById('uploadStatus').textContent = 'Traitement terminé. Leçon prête pour l\'édition.';
+          showToast('Vidéo importée dans l\'éditeur Savoir+');
+        }
+        bar.style.width = pct + '%';
+        pctText.textContent = pct + '%';
+      }, 150);
+    }
+
+    function selectThumb(el) {
+      document.querySelectorAll('.thumb-opt').forEach(b => b.classList.remove('ring-2', 'ring-savoir-violet'));
+      el.classList.add('ring-2', 'ring-savoir-violet');
+    }
+
+    let isMockPlaying = false;
+    let mockInterval;
+    function toggleMockPlay() {
+      isMockPlaying = !isMockPlaying;
+      const btn = document.getElementById('mockPlayBtn');
+      const scrubber = document.getElementById('timelineScrubber');
+      if (isMockPlaying) {
+        btn.innerHTML = '<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+        mockInterval = setInterval(() => {
+          scrubber.value = Math.min(750, parseInt(scrubber.value) + 1);
+          scrubPreview(scrubber.value);
+        }, 1000);
+      } else {
+        btn.innerHTML = '<svg class="w-6 h-6 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+        clearInterval(mockInterval);
+      }
+    }
+
+    function scrubPreview(val) {
+      const sec = parseInt(val);
+      const min = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      document.getElementById('previewTimeDisplay').textContent = `${min}:${s} / 12:30`;
+      document.getElementById('playhead').style.left = ((sec / 750) * 100) + '%';
+    }
+
+    function renderEditorMarkers(markers) {
+      const container = document.getElementById('markersList');
+      container.innerHTML = '';
+      markers.forEach(m => appendMarkerChip(m.time, m.label, m.type));
+    }
+
+    function appendMarkerChip(time, label, type) {
+      const cls = type === 'chapter'
+        ? 'bg-savoir-violetSoft/85 dark:bg-indigo-500/25 text-savoir-violet dark:text-indigo-200 border-savoir-violet/25 dark:border-indigo-400/30'
+        : 'bg-savoir-greenSoft/85 dark:bg-emerald-500/25 text-savoir-greenDark dark:text-emerald-200 border-savoir-green/30';
+      const span = document.createElement('span');
+      span.dataset.time = time;
+      span.dataset.label = label;
+      span.dataset.type = type;
+      span.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs border ${cls}`;
+      span.innerHTML = `<b class="font-mono">${time}</b> ${label} <button onclick="this.parentElement.remove()" class="hover:text-savoir-ink dark:hover:text-white ml-1" title="Supprimer">×</button>`;
+      document.getElementById('markersList').appendChild(span);
+    }
+
+    function addEditorMarker(type) {
+      const sec = parseInt(document.getElementById('timelineScrubber').value);
+      const time = `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+      const label = type === 'chapter' ? 'Repère pédagogique' : 'Quiz interactif';
+      appendMarkerChip(time, label, type);
+      showToast(`${type === 'chapter' ? 'Repère' : 'Quiz'} ajouté à ${time}`);
+    }
+
+    let trimmed = false;
+    function toggleTrimMode() {
+      trimmed = !trimmed;
+      const range = document.getElementById('trimRange');
+      range.style.left = trimmed ? '12%' : '5%';
+      range.style.right = trimmed ? '15%' : '8%';
+      showToast(trimmed ? 'Coupe appliquée : 01:30 - 10:35' : 'Coupe réinitialisée');
+    }
+
+    // --- NAVIGATION & SECTIONS 3 ET 4 ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+        btn.classList.remove('nav-active');
+        if (btn.dataset.tab === tabId) btn.classList.add('nav-active');
+      });
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('hidden');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2800);
+    }
+
+    const cohorts = [
+      { id: 1, name: 'Terminale S — Groupe A', students: 84, access: 'Mathématiques + Physique', active: true },
+      { id: 2, name: 'VIP Mentorat Juin', students: 32, access: 'Toutes classes + Lives', active: true },
+      { id: 3, name: 'Découverte Gratuite', students: 124, access: 'Chapitres 01 uniquement', active: false }
+    ];
+
+    const permissions = [
+      { label: 'Gérer la taxonomie (Classes, Matières, Chapitres)', admin: true, teacher: true, vip: false, student: false },
+      { label: 'Ajouter, modifier et publier des leçons', admin: true, teacher: true, vip: false, student: false },
+      { label: 'Gérer les cohortes & verrouillages', admin: true, teacher: false, vip: false, student: false },
+      { label: 'Accès aux chapitres verrouillés (VIP)', admin: true, teacher: true, vip: true, student: false },
+      { label: 'Télécharger les supports PDF', admin: true, teacher: true, vip: true, student: true }
+    ];
+
+    const pubLocks = [
+      { id: 'l1', title: 'Chapitre 2 : Nombres complexes', rule: 'Déverrouiller si Chapitre 1 >= 80%', locked: true },
+      { id: 'l2', title: 'Examen Final & Certification', rule: 'Programmé : 20 Décembre 2026', locked: true },
+      { id: 'l3', title: 'Module 01 : Fonctions & Limites', rule: 'Accès libre (Terminale S)', locked: false }
+    ];
+
+    const students = [
+      {
+        id: 's1', name: 'Amadou Diallo', initials: 'AD', cohort: 'Terminale S — Groupe A', progress: 92, lastLesson: '02. Théorème des valeurs intermédiaires',
+        history: [
+          { lesson: '01. Limites finies et asymptotes', status: 'Terminée (100%)', date: '02 Déc. 2026', quiz: '19/20' },
+          { lesson: '02. Théorème des valeurs intermédiaires', status: 'Terminée (100%)', date: '05 Déc. 2026', quiz: '17/20' },
+          { lesson: '01. Forme algébrique et conjugué', status: 'En cours (68% • 07:40)', date: '10 Déc. 2026', quiz: 'En attente' }
+        ]
+      },
+      {
+        id: 's2', name: 'Claire Mbarga', initials: 'CM', cohort: 'VIP Mentorat Juin', progress: 74, lastLesson: '01. Introduction à React 19 (Il y a 2h)',
+        history: [
+          { lesson: '01. Introduction à React 19 & Vite', status: 'Terminée (100%)', date: '03 Déc. 2026', quiz: '16/20' },
+          { lesson: '01. Vitesse de réaction chimique', status: 'En cours (45% • 06:20)', date: '11 Déc. 2026', quiz: '-' }
+        ]
+      },
+      {
+        id: 's3', name: 'Lucas Fernandez', initials: 'LF', cohort: 'Découverte Gratuite', progress: 35, lastLesson: '01. Limites finies et asymptotes',
+        history: [
+          { lesson: '01. Limites finies et asymptotes', status: 'Terminée (100%)', date: '09 Déc. 2026', quiz: '14/20' },
+          { lesson: '01. Forme algébrique et conjugué', status: 'Verrouillée (Cohorte)', date: '-', quiz: '-' }
+        ]
+      }
+    ];
+
+    function renderCohorts() {
+      document.getElementById('cohortsGrid').innerHTML = cohorts.map(c => `
+        <div class="glass-panel rounded-[20px] p-5 flex flex-col justify-between">
+          <div class="flex justify-between items-start">
+            <div>
+              <h3 class="font-semibold text-base text-savoir-ink dark:text-white">${c.name}</h3>
+              <p class="text-xs text-savoir-muted dark:text-slate-300 mt-0.5">${c.access}</p>
+            </div>
+            <span class="w-8 h-8 rounded-full icon-pastel-badge flex items-center justify-center shrink-0">
+              ${ICONS.users}
+            </span>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/60 dark:border-white/15 flex items-center justify-between text-xs">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-savoir-ink dark:text-slate-100">
+              <span class="w-2 h-2 rounded-full ${c.active ? 'bg-savoir-green' : 'bg-slate-400'}"></span>
+              ${c.students} élèves
+            </span>
+            <button onclick="showToast('Gestion des membres de ${c.name}')" class="text-savoir-violet dark:text-indigo-300 font-semibold hover:underline">Gérer membres</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPermissions() {
+      const roles = ['admin', 'teacher', 'vip', 'student'];
+      document.getElementById('permissionsTableBody').innerHTML = permissions.map((p, idx) => `
+        <tr class="hover:bg-white/40 dark:hover:bg-white/5">
+          <td class="py-3 px-3 font-medium text-xs sm:text-sm text-savoir-ink dark:text-slate-100">${p.label}</td>
+          ${roles.map(r => `
+            <td class="py-3 px-3 text-center">
+              <input type="checkbox" ${p[r] ? 'checked' : ''} onchange="togglePerm(${idx}, '${r}')"
+                class="w-4 h-4 accent-savoir-green cursor-pointer rounded">
+            </td>
+          `).join('')}
+        </tr>
+      `).join('');
+    }
+    function togglePerm(idx, role) {
+      permissions[idx][role] = !permissions[idx][role];
+      showToast('Matrice des droits mise à jour');
+    }
+
+    function renderLocks() {
+      document.getElementById('locksList').innerHTML = pubLocks.map((l, idx) => `
+        <div class="p-3.5 rounded-xl glass-sub flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-full icon-pastel-badge flex items-center justify-center shrink-0">
+              ${l.locked ? ICONS.lock : ICONS.unlock}
+            </span>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-savoir-ink dark:text-white truncate">${l.title}</p>
+              <p class="text-xs text-savoir-muted dark:text-slate-300 mt-0.5 truncate">${l.rule}</p>
+            </div>
+          </div>
+          <button onclick="toggleLock(${idx})" title="${l.locked ? 'Déverrouiller' : 'Verrouiller'}"
+            class="relative w-12 h-6 rounded-full transition-colors duration-200 shrink-0 ${l.locked ? 'bg-savoir-violetDeep dark:bg-savoir-violet' : 'bg-savoir-green'}">
+            <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-md transform transition-transform duration-200 ${l.locked ? 'translate-x-6' : 'translate-x-0'}"></span>
+          </button>
+        </div>
+      `).join('');
+    }
+    function toggleLock(idx) {
+      pubLocks[idx].locked = !pubLocks[idx].locked;
+      renderLocks();
+      showToast(pubLocks[idx].locked ? 'Publication verrouillée' : 'Publication déverrouillée');
+    }
+
+    function openCohortModal() { document.getElementById('cohortModal').classList.replace('hidden', 'flex'); }
+    function closeCohortModal() { document.getElementById('cohortModal').classList.replace('flex', 'hidden'); }
+    function saveNewCohort() {
+      const name = document.getElementById('newCohortName').value.trim();
+      const count = parseInt(document.getElementById('newCohortCount').value) || 10;
+      if (!name) return;
+      cohorts.unshift({ id: Date.now(), name, students: count, access: 'Accès personnalisé', active: true });
+      renderCohorts();
+      closeCohortModal();
+      document.getElementById('newCohortName').value = '';
+      showToast(`Cohorte "${name}" créée`);
+    }
+
+    function renderStudents() {
+      const q = (document.getElementById('studentSearch')?.value || '').toLowerCase();
+      const filtered = students.filter(s => s.name.toLowerCase().includes(q) || s.cohort.toLowerCase().includes(q));
+      document.getElementById('studentsTableBody').innerHTML = filtered.map(s => `
+        <tr class="hover:bg-white/45 dark:hover:bg-white/5 transition">
+          <td class="py-3 px-3">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full icon-pastel-badge text-savoir-violetDark dark:text-indigo-200 text-xs font-semibold flex items-center justify-center">${s.initials}</div>
+              <span class="font-semibold text-savoir-ink dark:text-white">${s.name}</span>
+            </div>
+          </td>
+          <td class="py-3 px-4 text-xs text-savoir-muted dark:text-slate-300">${s.cohort}</td>
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-2">
+              <div class="w-24 h-2 bg-white/60 dark:bg-slate-800/70 rounded-full overflow-hidden">
+                <div class="h-full ${s.progress > 75 ? 'bg-savoir-green' : s.progress > 40 ? 'bg-savoir-violet' : 'bg-slate-400'} rounded-full" style="width:${s.progress}%"></div>
+              </div>
+              <span class="text-xs font-semibold text-savoir-ink dark:text-white tabular-nums">${s.progress}%</span>
+            </div>
+          </td>
+          <td class="py-3 px-4 text-xs text-savoir-muted dark:text-slate-300">${s.lastLesson}</td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="openStudentDrawer('${s.id}')" class="text-xs text-savoir-violet dark:text-indigo-300 font-semibold hover:underline">Voir historique</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openStudentDrawer(id) {
+      const s = students.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('drawerAvatar').textContent = s.initials;
+      document.getElementById('drawerName').textContent = s.name;
+      document.getElementById('drawerCohort').textContent = `${s.cohort} • Complétion : ${s.progress}%`;
+      document.getElementById('drawerContent').innerHTML = `
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-savoir-muted dark:text-slate-300">Journal d'activité vidéo</h4>
+        <div class="space-y-3">
+          ${s.history.map(h => `
+            <div class="p-3.5 rounded-xl glass-sub">
+              <p class="font-semibold text-sm text-savoir-ink dark:text-white">${h.lesson}</p>
+              <div class="flex justify-between text-xs mt-1.5">
+                <span class="font-medium ${h.status.includes('Terminée') ? 'text-savoir-greenDark dark:text-emerald-300' : 'text-savoir-violet dark:text-indigo-300'}">${h.status}</span>
+                <span class="text-savoir-muted dark:text-slate-400">${h.date}</span>
+              </div>
+              <p class="text-[11px] text-savoir-muted dark:text-slate-300 mt-1">Score Quiz : <b class="text-savoir-ink dark:text-white">${h.quiz}</b></p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      document.getElementById('studentDrawer').classList.remove('translate-x-full');
+    }
+
+    function closeStudentDrawer() {
+      document.getElementById('studentDrawer').classList.add('translate-x-full');
+    }
+
+    // --- INITIALISATION ---
+    syncEditorTaxoSelects('cls-1', 'sub-1', 'ch-1');
+    renderEditorMarkers([
+      { time: '00:00', label: 'Introduction', type: 'chapter' },
+      { time: '03:15', label: 'Dérivation pratique', type: 'chapter' },
+      { time: '06:40', label: 'Quiz : Tangente', type: 'quiz' }
+    ]);
+    renderTaxonomyTree();
+    renderCatalog();
+    renderCohorts();
+    renderPermissions();
+    renderLocks();
+    renderStudents();
+  </script>
+</body>
+</html>
+```
